@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:key="cloyuri_refresh_rate_screen"
+    android:title="@string/cloyuri_refresh_rate"
+    settings:keywords="@string/cloyuri_refresh_keywords"
+    settings:staticPreferenceLocation="append" />

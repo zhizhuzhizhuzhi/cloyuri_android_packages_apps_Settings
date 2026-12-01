@@ -1,0 +1,278 @@
+// SPDX-License-Identifier: Apache-2.0
+package com.android.settings.security;
+
+import android.app.settings.SettingsEnums;
+import android.content.Context;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.graphics.drawable.Drawable;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.text.Editable;
+import android.text.TextUtils;
+import android.text.TextWatcher;
+import android.view.ContextThemeWrapper;
+import android.view.LayoutInflater;
+import android.view.Menu;
+import android.view.MenuInflater;
+import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.android.settings.R;
+import com.android.settings.core.InstrumentedFragment;
+import com.google.android.material.chip.Chip;
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.textfield.TextInputEditText;
+
+import java.text.Collator;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
+/**
+ * Searchable, filterable Material 3 per-app permission list for a single permission mode.
+ */
+public final class CloyuriAppPermissionListFragment extends InstrumentedFragment {
+    public static final String ARG_MODE = "cloyuri_sec_mode";
+    public static final String ARG_TITLE_RES = "cloyuri_sec_title_res";
+
+    private static final int MENU_ALLOW_ALL = 1;
+    private static final int MENU_DENY_ALL = 2;
+
+    private static final ExecutorService sExecutor = Executors.newSingleThreadExecutor();
+    private final Handler mMainHandler = new Handler(Looper.getMainLooper());
+
+    private String mMode = CloyuriSecurityStore.MODE_APP_JUMP;
+    private String mQuery = "";
+    private boolean mOnlyDenied = false;
+    private boolean mShowSystem = false;
+
+    private final List<AppRow> mAllRows = new ArrayList<>();
+    private final List<AppRow> mFilteredRows = new ArrayList<>();
+    private AppAdapter mAdapter;
+
+    private static final class AppRow {
+        final ApplicationInfo appInfo;
+        final String packageName;
+        final String label;
+        final String labelLower;
+        final Drawable icon;
+        final boolean isSystem;
+        boolean denied;
+
+        AppRow(ApplicationInfo ai, String label, Drawable icon, boolean isSystem, boolean denied) {
+            this.appInfo = ai;
+            this.packageName = ai.packageName;
+            this.label = label;
+            this.labelLower = label.toLowerCase(Locale.ROOT);
+            this.icon = icon;
+            this.isSystem = isSystem;
+            this.denied = denied;
+        }
+    }
+
+    @Override
+    public int getMetricsCategory() {
+        return SettingsEnums.SECURITY;
+    }
+
+    @Override
+    public void onCreate(@Nullable Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setHasOptionsMenu(true);
+        final Bundle args = getArguments();
+        if (args != null) {
+            final String mode = args.getString(ARG_MODE);
+            if (!TextUtils.isEmpty(mode)) mMode = mode;
+            final int titleRes = args.getInt(ARG_TITLE_RES, 0);
+            if (titleRes != 0 && getActivity() != null) {
+                getActivity().setTitle(titleRes);
+            }
+        }
+    }
+
+    @Nullable
+    @Override
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
+        final Context themed = new ContextThemeWrapper(
+                requireContext(), com.google.android.material.R.style.Theme_Material3_DynamicColors_DayNight);
+        final View root = inflater.cloneInContext(themed)
+                .inflate(R.layout.cloyuri_sec_app_list, container, false);
+
+        final TextInputEditText searchInput = root.findViewById(R.id.sec_search_input);
+        final Chip chipAll = root.findViewById(R.id.sec_chip_all);
+        final Chip chipDenied = root.findViewById(R.id.sec_chip_denied);
+        final Chip chipSystem = root.findViewById(R.id.sec_chip_system);
+        chipSystem.setVisibility(View.GONE);
+        final RecyclerView recycler = root.findViewById(R.id.sec_recycler);
+
+        recycler.setLayoutManager(new LinearLayoutManager(themed));
+        mAdapter = new AppAdapter();
+        recycler.setAdapter(mAdapter);
+
+        searchInput.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            @Override public void afterTextChanged(Editable s) {
+                mQuery = s == null ? "" : s.toString().trim().toLowerCase(Locale.ROOT);
+                applyFilter();
+            }
+        });
+
+        chipAll.setOnClickListener(v -> {
+            mOnlyDenied = false;
+            chipAll.setChecked(true);
+            chipDenied.setChecked(false);
+            applyFilter();
+        });
+        chipDenied.setOnClickListener(v -> {
+            mOnlyDenied = true;
+            chipAll.setChecked(false);
+            chipDenied.setChecked(true);
+            applyFilter();
+        });
+        chipSystem.setOnCheckedChangeListener((btn, checked) -> {
+            mShowSystem = checked;
+            applyFilter();
+        });
+
+        return root;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        loadApps();
+    }
+
+    @Override
+    public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        super.onCreateOptionsMenu(menu, inflater);
+        menu.add(0, MENU_ALLOW_ALL, 0, R.string.cloyuri_sec_allow_all);
+        menu.add(0, MENU_DENY_ALL, 1, R.string.cloyuri_sec_deny_all);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == MENU_ALLOW_ALL || item.getItemId() == MENU_DENY_ALL) {
+            final boolean allow = item.getItemId() == MENU_ALLOW_ALL;
+            final List<ApplicationInfo> targets = new ArrayList<>();
+            for (AppRow row : mFilteredRows) {
+                targets.add(row.appInfo);
+                row.denied = !allow;
+            }
+            CloyuriSecurityStore.setAllAllowed(requireContext(), mMode, targets, allow);
+            applyFilter();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
+    }
+
+    private void loadApps() {
+        final Context ctx = getContext();
+        if (ctx == null) return;
+        final Context appCtx = ctx.getApplicationContext();
+        final String mode = mMode;
+        sExecutor.execute(() -> {
+            final PackageManager pm = appCtx.getPackageManager();
+            final Set<String> denied = CloyuriSecurityStore.readDeniedPackages(appCtx, mode);
+            final List<ApplicationInfo> installed = pm.getInstalledApplications(0);
+            final List<AppRow> rows = new ArrayList<>();
+            for (ApplicationInfo ai : installed) {
+                if (ai == null || TextUtils.isEmpty(ai.packageName)) continue;
+                if (CloyuriSecurityStore.isAlwaysAllowed(ai)) continue;
+                final boolean isSystem = (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+                final CharSequence cs = ai.loadLabel(pm);
+                final String label = TextUtils.isEmpty(cs) ? ai.packageName : cs.toString();
+                rows.add(new AppRow(ai, label, ai.loadIcon(pm), isSystem, denied.contains(ai.packageName)));
+            }
+            final Collator collator = Collator.getInstance();
+            rows.sort((a, b) -> {
+                if (a.denied != b.denied) return a.denied ? -1 : 1;
+                return collator.compare(a.label, b.label);
+            });
+            mMainHandler.post(() -> {
+                if (!isAdded()) return;
+                mAllRows.clear();
+                mAllRows.addAll(rows);
+                applyFilter();
+            });
+        });
+    }
+
+    private void applyFilter() {
+        mFilteredRows.clear();
+        for (AppRow r : mAllRows) {
+            if (!mShowSystem && r.isSystem && !r.denied) continue;
+            if (mOnlyDenied && !r.denied) continue;
+            if (!mQuery.isEmpty()
+                    && !r.labelLower.contains(mQuery)
+                    && !r.packageName.toLowerCase(Locale.ROOT).contains(mQuery)) {
+                continue;
+            }
+            mFilteredRows.add(r);
+        }
+        if (mAdapter != null) mAdapter.notifyDataSetChanged();
+    }
+
+    private final class AppAdapter extends RecyclerView.Adapter<AppHolder> {
+        @NonNull
+        @Override
+        public AppHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+            final View v = LayoutInflater.from(parent.getContext())
+                    .inflate(R.layout.cloyuri_sec_app_row, parent, false);
+            return new AppHolder(v);
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull AppHolder h, int pos) {
+            final AppRow row = mFilteredRows.get(pos);
+            h.icon.setImageDrawable(row.icon);
+            h.title.setText(row.label);
+            h.badge.setVisibility(View.GONE);
+            h.sw.setOnCheckedChangeListener(null);
+            h.sw.setChecked(!row.denied);
+            h.sw.setOnCheckedChangeListener((btn, checked) -> {
+                row.denied = !checked;
+                CloyuriSecurityStore.setAllowed(
+                        requireContext(), mMode, row.packageName, row.appInfo.uid, checked);
+            });
+            h.itemView.setOnClickListener(v -> h.sw.toggle());
+        }
+
+        @Override
+        public int getItemCount() {
+            return mFilteredRows.size();
+        }
+    }
+
+    private static final class AppHolder extends RecyclerView.ViewHolder {
+        final ImageView icon;
+        final TextView title;
+        final TextView badge;
+        final MaterialSwitch sw;
+
+        AppHolder(@NonNull View itemView) {
+            super(itemView);
+            icon = itemView.findViewById(R.id.sec_row_icon);
+            title = itemView.findViewById(R.id.sec_row_title);
+            badge = itemView.findViewById(R.id.sec_row_badge);
+            sw = itemView.findViewById(R.id.sec_row_switch);
+        }
+    }
+}

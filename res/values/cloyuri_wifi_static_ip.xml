@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_wifi_ipv4_settings">IPv4 settings</string>
+    <string-array name="cloyuri_wifi_ipv4_settings_entries">
+        <item>DHCP</item>
+        <item>Static</item>
+        <item>Disabled</item>
+    </string-array>
+    <string name="cloyuri_wifi_ipv6_settings">IPv6 settings</string>
+    <string-array name="cloyuri_wifi_ipv6_settings_entries">
+        <item>Automatic (SLAAC)</item>
+        <item>Static</item>
+        <item>SLAAC + custom DNS</item>
+        <item>DHCPv6 (IA_NA)</item>
+        <item>Disabled</item>
+    </string-array>
+    <string name="cloyuri_wifi_ipv6_address">IPv6 address</string>
+    <string name="cloyuri_wifi_ipv6_address_hint">2001:db8::100</string>
+    <string name="cloyuri_wifi_ipv6_gateway">IPv6 gateway</string>
+    <string name="cloyuri_wifi_ipv6_gateway_hint">fe80::1</string>
+    <string name="cloyuri_wifi_ipv6_prefix_length">IPv6 prefix length</string>
+    <string name="cloyuri_wifi_ipv6_prefix_length_hint">64</string>
+    <string name="cloyuri_wifi_ipv6_dns1">IPv6 DNS 1</string>
+    <string name="cloyuri_wifi_ipv6_dns1_hint">2001:4860:4860::8888</string>
+    <string name="cloyuri_wifi_ipv6_dns2">IPv6 DNS 2</string>
+    <string name="cloyuri_wifi_ipv6_dns2_hint">2001:4860:4860::8844</string>
+    <string name="cloyuri_wifi_ipv6_invalid_address">Type a valid IPv6 address.</string>
+    <string name="cloyuri_wifi_ipv6_invalid_gateway">Type a valid IPv6 gateway address.</string>
+    <string name="cloyuri_wifi_ipv6_invalid_prefix_length">Type an IPv6 prefix length between 1 and 128.</string>
+    <string name="cloyuri_wifi_ipv6_invalid_dns">Type a valid IPv6 DNS address.</string>
+    <string name="cloyuri_wifi_details_ipv6_gateway">IPv6 gateway</string>
+</resources>

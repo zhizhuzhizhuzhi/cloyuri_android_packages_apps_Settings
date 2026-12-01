@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_ota_title">系统更新</string>
+    <string name="cloyuri_ota_local_button">本地更新</string>
+    <string name="cloyuri_ota_local_hint">选择本地更新包（.zip）以安装系统更新。</string>
+    <string name="cloyuri_ota_version_fmt">Cloyuri OS 版本：%1$s</string>
+    <string name="cloyuri_ota_security_patch_fmt">Android 安全更新：%1$s</string>
+
+    <string name="cloyuri_ota_status_idle">本地更新</string>
+    <string name="cloyuri_ota_status_staging">正在准备更新包…</string>
+    <string name="cloyuri_ota_status_ready_install">准备安装更新</string>
+    <string name="cloyuri_ota_status_installing">正在安装更新…</string>
+    <string name="cloyuri_ota_status_verifying">正在验证系统更新…</string>
+    <string name="cloyuri_ota_status_finalizing">正在优化应用，这可能需要一段时间…</string>
+    <string name="cloyuri_ota_status_need_reboot">系统更新已完成</string>
+    <string name="cloyuri_ota_status_need_reboot_desc">点击重新启动以重启设备并应用更新。</string>
+    <string name="cloyuri_ota_status_paused">更新已暂停</string>
+    <string name="cloyuri_ota_status_error">无法更新（%1$d）：%2$s</string>
+    <string name="cloyuri_ota_status_bind_failed">系统更新服务暂不可用</string>
+
+    <string name="cloyuri_ota_install_button">安装</string>
+    <string name="cloyuri_ota_pause_title">暂停</string>
+    <string name="cloyuri_ota_resume_title">恢复</string>
+    <string name="cloyuri_ota_cancel_title">取消</string>
+    <string name="cloyuri_ota_reboot_title">重新启动</string>
+
+    <string name="cloyuri_ota_confirm_reboot_title">重新启动设备？</string>
+    <string name="cloyuri_ota_confirm_reboot_button">重新启动</string>
+
+    <string name="cloyuri_ota_pkg_type_full">完整更新</string>
+    <string name="cloyuri_ota_pkg_type_incremental">增量更新</string>
+    <string name="cloyuri_ota_device_mismatch">此更新包适用于 %1$s，无法安装在 %2$s 上。</string>
+    <string name="cloyuri_ota_incremental_base_mismatch">需要基线版本 %1$s（当前版本：%2$s）。</string>
+    <string name="cloyuri_ota_invalid_package">无效的更新包：%1$s</string>
+</resources>

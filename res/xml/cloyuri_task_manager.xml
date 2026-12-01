@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/cloyuri_tasks_title">
+    <PreferenceCategory android:key="usage_category" android:title="@string/cloyuri_tasks_usage">
+        <Preference android:key="usage" android:title="@string/cloyuri_tasks_usage"
+            android:selectable="false" />
+    </PreferenceCategory>
+    <PreferenceCategory android:key="processes" android:title="@string/cloyuri_tasks_processes" />
+</PreferenceScreen>

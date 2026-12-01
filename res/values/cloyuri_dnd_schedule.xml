@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_dnd_schedule_title">Schedule</string>
+    <string name="cloyuri_dnd_schedule_details">Automatically turn Do Not Disturb on and off during the selected time</string>
+    <string name="cloyuri_dnd_schedule_enabled">Use schedule</string>
+    <string name="cloyuri_dnd_schedule_save">Save</string>
+    <string name="cloyuri_dnd_schedule_invalid">Choose at least one day and different start and end times</string>
+    <string name="cloyuri_dnd_schedule_error">Couldn\'t save schedule</string>
+</resources>

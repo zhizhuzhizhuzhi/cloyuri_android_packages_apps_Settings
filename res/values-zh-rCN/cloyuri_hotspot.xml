@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_hotspot_config">高级设置</string>
+    <string name="cloyuri_hotspot_address">热点子网与网关</string>
+    <string name="cloyuri_hotspot_dns">热点 DNS</string>
+    <string name="cloyuri_hotspot_band">频段</string>
+    <string name="cloyuri_hotspot_standard">Wi-Fi 标准</string>
+    <string name="cloyuri_hotspot_hidden">隐藏热点名称</string>
+    <string name="cloyuri_hotspot_auto">自动</string>
+    <string name="cloyuri_hotspot_legacy">兼容模式</string>
+    <string name="cloyuri_hotspot_error">配置无效或设备不支持</string>
+    <string name="cloyuri_hotspot_restart">地址与 DNS 更改将在下次启动热点时生效</string>
+    <string name="cloyuri_hotspot_country">Wi-Fi 国家或地区</string>
+    <string name="cloyuri_hotspot_bridged">当前桥接频段</string>
+    <string name="cloyuri_hotspot_vpn">热点共享 VPN</string>
+    <string name="cloyuri_hotspot_vpn_summary">通过当前连接的 VPN 转发热点共享流量</string>
+    <string name="cloyuri_hotspot_radio">热点频段与信道</string>
+    <string name="cloyuri_hotspot_frequency">中心频率（MHz）</string>
+    <string name="cloyuri_hotspot_frequency_summary">输入所选频段内允许的频率，留空则自动选择信道</string>
+    <string name="cloyuri_hotspot_radio_restart">重启热点以应用无线设置</string>
+    <string name="cloyuri_hotspot_dns_help">为已连接设备指定 IPv4 DNS 服务器，留空则使用默认设置</string>
+    <string name="cloyuri_hotspot_country_help">同时适用于 Wi-Fi 和个人热点，留空则自动选择</string>
+    <string name="cloyuri_hotspot_network_cat">网络</string>
+</resources>

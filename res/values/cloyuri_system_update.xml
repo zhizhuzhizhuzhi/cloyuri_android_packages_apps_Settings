@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_ota_title">System update</string>
+    <string name="cloyuri_ota_local_button">Local update</string>
+    <string name="cloyuri_ota_local_hint">Choose a local update package (.zip) to install.</string>
+    <string name="cloyuri_ota_version_fmt">Cloyuri OS version: %1$s</string>
+    <string name="cloyuri_ota_security_patch_fmt">Android security update: %1$s</string>
+
+    <string name="cloyuri_ota_status_idle">Local update</string>
+    <string name="cloyuri_ota_status_staging">Preparing update package…</string>
+    <string name="cloyuri_ota_status_ready_install">Ready to install</string>
+    <string name="cloyuri_ota_status_installing">Installing update…</string>
+    <string name="cloyuri_ota_status_verifying">Verifying system update…</string>
+    <string name="cloyuri_ota_status_finalizing">Optimizing apps, this may take a while…</string>
+    <string name="cloyuri_ota_status_need_reboot">System update installed</string>
+    <string name="cloyuri_ota_status_need_reboot_desc">Tap Restart to finish applying the update.</string>
+    <string name="cloyuri_ota_status_paused">Update paused</string>
+    <string name="cloyuri_ota_status_error">Couldn\'t install system update (%1$d): %2$s</string>
+    <string name="cloyuri_ota_status_bind_failed">System update service is unavailable</string>
+
+    <string name="cloyuri_ota_install_button">Install</string>
+    <string name="cloyuri_ota_pause_title">Pause</string>
+    <string name="cloyuri_ota_resume_title">Resume</string>
+    <string name="cloyuri_ota_cancel_title">Cancel</string>
+    <string name="cloyuri_ota_reboot_title">Restart</string>
+
+    <string name="cloyuri_ota_confirm_reboot_title">Restart device?</string>
+    <string name="cloyuri_ota_confirm_reboot_button">Restart</string>
+
+    <string name="cloyuri_ota_pkg_type_full">Full update</string>
+    <string name="cloyuri_ota_pkg_type_incremental">Incremental update</string>
+    <string name="cloyuri_ota_device_mismatch">This package is for %1$s and cannot be installed on %2$s.</string>
+    <string name="cloyuri_ota_incremental_base_mismatch">Requires build %1$s (current: %2$s).</string>
+    <string name="cloyuri_ota_invalid_package">Invalid update package: %1$s</string>
+</resources>

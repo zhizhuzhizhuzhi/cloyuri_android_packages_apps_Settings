@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:title="@string/cloyuri_status_icons">
+
+    <com.android.settingslib.widget.TopIntroPreference
+        android:key="cloyuri_status_icons_intro"
+        android:title="@string/cloyuri_status_icons_summary"
+        settings:searchable="false" />
+
+    <PreferenceCategory
+        android:key="cloyuri_status_icons_indicators"
+        android:title="@string/cloyuri_status_icons_category_indicators">
+        <ListPreference
+            android:key="cloyuri_network_speed_mode"
+            android:persistent="false"
+            android:title="@string/cloyuri_network_speed"
+            android:dialogTitle="@string/cloyuri_network_speed"
+            android:entries="@array/cloyuri_network_speed_mode_entries"
+            android:entryValues="@array/cloyuri_network_speed_mode_values" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="cloyuri_status_icons_system"
+        android:title="@string/cloyuri_status_icons_category_icons">
+        <SwitchPreferenceCompat
+            android:key="@*android:string/status_bar_wifi"
+            android:persistent="false"
+            android:title="@string/cloyuri_slot_wifi" />
+        <SwitchPreferenceCompat
+            android:key="@*android:string/status_bar_mobile"
+            android:persistent="false"
+            android:title="@string/cloyuri_slot_mobile" />
+        <SwitchPreferenceCompat
+            android:key="@*android:string/status_bar_bluetooth"
+            android:persistent="false"
+            android:title="@string/cloyuri_slot_bluetooth" />
+        <SwitchPreferenceCompat
+            android:key="@*android:string/status_bar_airplane"
+            android:persistent="false"
+            android:title="@string/cloyuri_slot_airplane" />
+        <SwitchPreferenceCompat
+            android:key="@*android:string/status_bar_hotspot"
+            android:persistent="false"
+            android:title="@string/cloyuri_slot_hotspot" />
+        <SwitchPreferenceCompat
+            android:key="@*android:string/status_bar_alarm_clock"
+            android:persistent="false"
+            android:title="@string/cloyuri_slot_alarm_clock" />
+        <SwitchPreferenceCompat
+            android:key="@*android:string/status_bar_zen"
+            android:persistent="false"
+            android:title="@string/cloyuri_slot_zen" />
+        <SwitchPreferenceCompat
+            android:key="@*android:string/status_bar_volume"
+            android:persistent="false"
+            android:title="@string/cloyuri_slot_volume" />
+        <SwitchPreferenceCompat
+            android:key="@*android:string/status_bar_headset"
+            android:persistent="false"
+            android:title="@string/cloyuri_slot_headset" />
+        <SwitchPreferenceCompat
+            android:key="@*android:string/status_bar_cast"
+            android:persistent="false"
+            android:title="@string/cloyuri_slot_cast" />
+        <SwitchPreferenceCompat
+            android:key="@*android:string/status_bar_rotate"
+            android:persistent="false"
+            android:title="@string/cloyuri_slot_rotate" />
+        <SwitchPreferenceCompat
+            android:key="@*android:string/status_bar_ethernet"
+            android:persistent="false"
+            android:title="@string/cloyuri_slot_ethernet" />
+    </PreferenceCategory>
+</PreferenceScreen>

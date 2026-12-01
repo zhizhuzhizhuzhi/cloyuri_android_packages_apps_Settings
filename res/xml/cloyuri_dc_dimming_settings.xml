@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:key="cloyuri_dc_dimming_screen"
+    android:title="@string/cloyuri_dc_dimming_title"
+    settings:keywords="@string/cloyuri_dc_dimming_keywords">
+
+    <com.android.settingslib.widget.TopIntroPreference
+        android:key="cloyuri_dc_dimming_top_intro"
+        android:title="@string/cloyuri_dc_dimming_summary"
+        settings:searchable="false" />
+
+    <com.android.settingslib.widget.MainSwitchPreference
+        android:key="cloyuri_dc_dimming_activated"
+        android:title="@string/cloyuri_dc_dimming_main_switch_title" />
+
+</PreferenceScreen>

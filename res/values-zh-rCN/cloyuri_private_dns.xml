@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_private_dns_title">专用 DNS</string>
+    <string name="cloyuri_private_dns_follow_system">跟随系统默认</string>
+    <string name="cloyuri_private_dns_off">关闭</string>
+    <string name="cloyuri_private_dns_automatic">自动</string>
+    <string name="cloyuri_private_dns_hostname">专用 DNS 提供商主机名</string>
+    <string name="cloyuri_private_dns_hostname_hint">输入 DNS 提供商主机名（例如 dns.alidns.com）</string>
+    <string name="cloyuri_private_dns_hostname_invalid">主机名无效</string>
+</resources>

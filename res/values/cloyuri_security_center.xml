@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_sec_app_jump_title">App jump</string>
+    <string name="cloyuri_sec_sensors_title">Sensors</string>
+    <string name="cloyuri_sec_app_list_title">App list</string>
+    <string name="cloyuri_sec_clipboard_title">Clipboard</string>
+    <string name="cloyuri_sec_by_app_title">By app</string>
+    <string name="cloyuri_sec_jump_log_title">Block log</string>
+    <string name="cloyuri_sec_jump_log_empty">No blocked events</string>
+    <string name="cloyuri_sec_clear">Clear</string>
+    <string name="cloyuri_sec_all_allowed">All allowed</string>
+    <string name="cloyuri_sec_denied_count">%1$d denied</string>
+    <string name="cloyuri_sec_hero_summary">%1$d rules · %2$d blocked</string>
+    <string name="cloyuri_sec_search_hint">Search apps</string>
+    <string name="cloyuri_sec_filter_all">All</string>
+    <string name="cloyuri_sec_filter_denied">Denied</string>
+    <string name="cloyuri_sec_filter_system">System</string>
+    <string name="cloyuri_sec_show_system">Show system apps</string>
+    <string name="cloyuri_sec_hide_system">Hide system apps</string>
+    <string name="cloyuri_sec_allow_all">Allow all</string>
+    <string name="cloyuri_sec_deny_all">Deny all</string>
+    <string name="cloyuri_sec_system_section">System</string>
+    <string name="cloyuri_sec_jump_prompt_title">“%1$s” wants to open “%2$s”</string>
+    <string name="cloyuri_sec_jump_always_allow">Always allow</string>
+    <string name="cloyuri_sec_jump_allow_once">Allow once</string>
+    <string name="cloyuri_sec_jump_always_deny">Always deny</string>
+    <string name="cloyuri_sec_jump_deny">Deny</string>
+    <string name="cloyuri_sec_jump_guard_title">Ask on first jump</string>
+    <string name="cloyuri_sec_jump_add_rule">Add rule</string>
+    <string name="cloyuri_sec_jump_pick_src">Source app</string>
+    <string name="cloyuri_sec_jump_pick_dst">Target app</string>
+    <string name="cloyuri_sec_jump_rules_empty">No jump rules</string>
+    <string name="cloyuri_sec_jump_rule_count">%1$d rules</string>
+    <string name="cloyuri_sec_jump_delete_rule">Delete rule</string>
+    <string name="cloyuri_sec_jump_filter_allow">Allowed</string>
+    <string name="cloyuri_sec_jump_filter_deny">Denied</string>
+    <string name="cloyuri_sec_jump_status_on">Active</string>
+    <string name="cloyuri_sec_jump_status_off">Off</string>
+    <string name="cloyuri_sec_category_title">App privacy guard</string>
+    <string name="cloyuri_sec_by_app_summary">Manage app jump and privacy restrictions per app</string>
+</resources>

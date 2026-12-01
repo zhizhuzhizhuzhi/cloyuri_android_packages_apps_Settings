@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="cloyuri_usb_peripherals">USB 端口与外设</string>
+  <string name="cloyuri_usb_ports">物理端口</string>
+  <string name="cloyuri_usb_devices">主机模式外设</string>
+  <string name="cloyuri_usb_port_status">供电角色：%1$s · 数据角色：%2$s · %3$s</string>
+  <string name="cloyuri_usb_bus_path">总线与集线器路径：%1$s</string>
+  <string name="cloyuri_usb_interface">配置 %1$d · 接口 %2$d · 备用设置 %3$d · 驱动：%4$s</string>
+  <string name="cloyuri_usb_unbound">未绑定</string>
+  <string name="cloyuri_usb_driver_unknown">无法读取</string>
+  <string name="cloyuri_usb_allow_data">允许此端口传输 USB 数据</string>
+  <string name="cloyuri_usb_change_failed">无法更改 USB 数据访问权限</string>
+  <string name="cloyuri_usb_none">未连接主机模式外设</string>
+</resources>

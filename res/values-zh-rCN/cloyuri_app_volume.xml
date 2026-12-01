@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_app_volume_title">分应用音量</string>
+    <string name="cloyuri_app_volume_summary">为每个应用单独调节媒体音量</string>
+    <string name="cloyuri_app_volume_reset_all">全部重置</string>
+    <string name="cloyuri_app_volume_show_system">显示系统应用</string>
+    <string name="cloyuri_app_volume_hide_system">隐藏系统应用</string>
+</resources>

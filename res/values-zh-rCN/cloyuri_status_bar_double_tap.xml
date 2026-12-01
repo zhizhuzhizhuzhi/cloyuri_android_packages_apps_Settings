@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_status_bar_double_tap_sleep">双击状态栏熄屏</string>
+    <string name="cloyuri_status_bar_double_tap_sleep_summary">双击状态栏以关闭屏幕</string>
+</resources>

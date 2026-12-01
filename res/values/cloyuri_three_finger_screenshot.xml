@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_three_finger_screenshot_title">Swipe to screenshot</string>
+    <string name="cloyuri_three_finger_screenshot_summary">Swipe down with three fingers to take a screenshot</string>
+</resources>

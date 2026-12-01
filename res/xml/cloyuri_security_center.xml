@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:title="@string/cloyuri_security_center">
+
+    <Preference
+        android:key="cloyuri_sec_app_jump"
+        android:title="@string/cloyuri_sec_app_jump_title" />
+
+    <Preference
+        android:key="cloyuri_sec_sensors"
+        android:title="@string/cloyuri_sec_sensors_title" />
+
+    <Preference
+        android:key="cloyuri_sec_app_list"
+        android:title="@string/cloyuri_sec_app_list_title" />
+
+    <Preference
+        android:key="permissions"
+        android:title="@string/app_permissions">
+        <intent android:action="android.intent.action.MANAGE_PERMISSIONS" />
+    </Preference>
+
+    <Preference
+        android:key="privacy"
+        android:title="@string/privacy_dashboard_title">
+        <intent android:action="android.intent.action.REVIEW_PERMISSION_USAGE" />
+    </Preference>
+</PreferenceScreen>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_dnd_schedule_title">定时开启</string>
+    <string name="cloyuri_dnd_schedule_details">在设定的时间段内自动开启和关闭勿扰模式</string>
+    <string name="cloyuri_dnd_schedule_enabled">使用定时计划</string>
+    <string name="cloyuri_dnd_schedule_save">保存</string>
+    <string name="cloyuri_dnd_schedule_invalid">请至少选择一个重复日，且开始和结束时间不能相同</string>
+    <string name="cloyuri_dnd_schedule_error">无法保存定时计划</string>
+</resources>

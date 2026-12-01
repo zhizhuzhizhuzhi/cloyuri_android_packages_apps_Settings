@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_refresh_rate">刷新率</string>
+    <string name="cloyuri_refresh_adaptive">自适应屏幕刷新率</string>
+    <string name="cloyuri_refresh_adaptive_summary">当屏幕空闲时自动降低刷新率以节省电量，可能会导致某些设备的屏幕闪烁或色偏。</string>
+    <string name="cloyuri_refresh_footer">更高的刷新率使显示的内容变化时变得更加流畅，但会增加电量消耗。</string>
+    <string name="cloyuri_refresh_auto">自动</string>
+    <string name="cloyuri_refresh_hz">%1$s Hz</string>
+    <string name="cloyuri_refresh_hz_adaptive">%1$s Hz（自适应）</string>
+    <string name="cloyuri_refresh_keywords">屏幕刷新率、流畅度、60 Hz、90 Hz、120 Hz、144 Hz、165 Hz</string>
+
+    <string name="cloyuri_status_icons">状态栏图标</string>
+    <string name="cloyuri_status_icons_summary">控制在状态栏显示的图标</string>
+    <string name="cloyuri_status_icons_category_indicators">状态指示</string>
+    <string name="cloyuri_status_icons_category_icons">系统图标</string>
+    <string name="cloyuri_slot_wifi">Wi-Fi</string>
+    <string name="cloyuri_slot_mobile">移动信号</string>
+    <string name="cloyuri_slot_bluetooth">蓝牙</string>
+    <string name="cloyuri_slot_airplane">飞行模式</string>
+    <string name="cloyuri_slot_hotspot">个人热点</string>
+    <string name="cloyuri_slot_alarm_clock">闹钟</string>
+    <string name="cloyuri_slot_zen">勿扰模式</string>
+    <string name="cloyuri_slot_volume">响铃模式</string>
+    <string name="cloyuri_slot_headset">耳机</string>
+    <string name="cloyuri_slot_cast">投屏</string>
+    <string name="cloyuri_slot_rotate">旋转锁定</string>
+    <string name="cloyuri_slot_ethernet">以太网</string>
+    <string name="cloyuri_network_speed">实时网速</string>
+    <string name="cloyuri_security_center">安全中心</string>
+    <string name="cloyuri_network_speed_hide_when_idle">无流量时隐藏</string>
+    <string name="cloyuri_network_speed_hide_when_idle_summary">上传和下载都为零时隐藏网速。</string>
+    <string-array name="cloyuri_network_speed_mode_entries">
+        <item>关闭</item>
+        <item>始终显示</item>
+        <item>无流量时隐藏</item>
+    </string-array>
+</resources>

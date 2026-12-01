@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_pif_title">Play Integrity</string>
+    <string name="cloyuri_pif_summary">管理 Play Integrity 配置和用户 keybox</string>
+    <string name="cloyuri_pif_enable">使用 Play Integrity 配置</string>
+    <string name="cloyuri_pif_enable_summary">将导入的配置或用户 keybox 应用于 Google Play 服务。更改后会重启 Google Play 服务与商店。</string>
+    <string name="cloyuri_pif_category_profile">配置文件</string>
+    <string name="cloyuri_pif_category_keybox">Keybox</string>
+    <string name="cloyuri_pif_import">导入配置文件</string>
+    <string name="cloyuri_pif_clear">移除配置文件</string>
+    <string name="cloyuri_pif_clear_confirm">移除已导入的配置并重启 Google Play 服务？</string>
+    <string name="cloyuri_pif_configured">已导入配置</string>
+    <string name="cloyuri_pif_missing">选择 pif.json 或 .prop 配置文件</string>
+    <string name="cloyuri_pif_invalid">配置无效，请导入包含有效 FINGERPRINT 的 UTF-8 JSON 或属性文件。</string>
+    <string name="cloyuri_keybox_import">导入用户 keybox</string>
+    <string name="cloyuri_keybox_remove">移除用户 keybox</string>
+    <string name="cloyuri_keybox_present">已安装 keybox</string>
+    <string name="cloyuri_keybox_missing">选择 keybox XML 文件</string>
+    <string name="cloyuri_keybox_remove_confirm">移除已导入的 keybox 并重启 Google Play 服务？</string>
+    <string name="cloyuri_keybox_error">keybox XML 文件无效</string>
+</resources>

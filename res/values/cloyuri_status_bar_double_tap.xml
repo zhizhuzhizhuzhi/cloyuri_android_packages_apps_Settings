@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_status_bar_double_tap_sleep">Double-tap status bar to sleep</string>
+    <string name="cloyuri_status_bar_double_tap_sleep_summary">Double-tap on the status bar to turn off the screen</string>
+</resources>

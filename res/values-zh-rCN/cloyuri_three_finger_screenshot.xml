@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_three_finger_screenshot_title">滑动截屏</string>
+    <string name="cloyuri_three_finger_screenshot_summary">用三根手指同时向下滑动即可截取屏幕</string>
+</resources>

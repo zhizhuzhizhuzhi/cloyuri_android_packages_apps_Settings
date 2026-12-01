@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_sec_app_jump_title">应用跳转</string>
+    <string name="cloyuri_sec_sensors_title">传感器</string>
+    <string name="cloyuri_sec_app_list_title">应用列表</string>
+    <string name="cloyuri_sec_clipboard_title">剪贴板读取</string>
+    <string name="cloyuri_sec_by_app_title">按应用管理</string>
+    <string name="cloyuri_sec_jump_log_title">拦截记录</string>
+    <string name="cloyuri_sec_jump_log_empty">暂无拦截记录</string>
+    <string name="cloyuri_sec_clear">清空</string>
+    <string name="cloyuri_sec_all_allowed">全部允许</string>
+    <string name="cloyuri_sec_denied_count">已禁 %1$d 个</string>
+    <string name="cloyuri_sec_hero_summary">已管控 %1$d 项 · 已拦截 %2$d 次</string>
+    <string name="cloyuri_sec_search_hint">搜索应用</string>
+    <string name="cloyuri_sec_filter_all">全部</string>
+    <string name="cloyuri_sec_filter_denied">已禁止</string>
+    <string name="cloyuri_sec_filter_system">系统应用</string>
+    <string name="cloyuri_sec_show_system">显示系统应用</string>
+    <string name="cloyuri_sec_hide_system">隐藏系统应用</string>
+    <string name="cloyuri_sec_allow_all">全部允许</string>
+    <string name="cloyuri_sec_deny_all">全部禁止</string>
+    <string name="cloyuri_sec_system_section">系统隐私</string>
+    <string name="cloyuri_sec_jump_prompt_title">「%1$s」想要打开「%2$s」</string>
+    <string name="cloyuri_sec_jump_always_allow">始终允许</string>
+    <string name="cloyuri_sec_jump_allow_once">仅本次允许</string>
+    <string name="cloyuri_sec_jump_always_deny">始终拒绝</string>
+    <string name="cloyuri_sec_jump_deny">拒绝</string>
+    <string name="cloyuri_sec_jump_guard_title">首次跳转询问</string>
+    <string name="cloyuri_sec_jump_add_rule">添加规则</string>
+    <string name="cloyuri_sec_jump_pick_src">选择源应用</string>
+    <string name="cloyuri_sec_jump_pick_dst">选择目标应用</string>
+    <string name="cloyuri_sec_jump_rules_empty">暂无跳转规则</string>
+    <string name="cloyuri_sec_jump_rule_count">%1$d 条规则</string>
+    <string name="cloyuri_sec_jump_delete_rule">删除规则</string>
+    <string name="cloyuri_sec_jump_filter_allow">始终允许</string>
+    <string name="cloyuri_sec_jump_filter_deny">始终拒绝</string>
+    <string name="cloyuri_sec_jump_status_on">已开启</string>
+    <string name="cloyuri_sec_jump_status_off">已关闭</string>
+    <string name="cloyuri_sec_category_title">应用隐私与防护</string>
+    <string name="cloyuri_sec_by_app_summary">按应用统一管理跳转拦截与敏感权限</string>
+</resources>

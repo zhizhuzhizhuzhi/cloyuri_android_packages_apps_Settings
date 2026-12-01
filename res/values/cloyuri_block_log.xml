@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="cloyuri_log_search">Search apps</string>
+  <string name="cloyuri_log_all">All</string>
+  <string name="cloyuri_log_today">Today</string>
+  <string name="cloyuri_log_week">Last 7 days</string>
+  <string name="cloyuri_log_summary">%1$d events</string>
+  <string name="cloyuri_log_rule_default">Use default settings</string>
+  <string name="cloyuri_log_no_match">No events match these filters</string>
+  <string name="cloyuri_log_details">%1$s tried to open %3$s.\n\nBlocked at %5$s\n\nFor future attempts: %6$s</string>
+  <string name="cloyuri_log_event">Blocked app launch</string>
+  <string name="cloyuri_log_edit_rule">Change how this is handled</string>
+  <string name="cloyuri_log_refresh">Refresh</string>
+  <string name="cloyuri_log_clear_confirm">Clear all saved block events? This cannot be undone. Rules will remain unchanged.</string>
+  <string name="cloyuri_log_current_rule">Next time: %1$s</string>
+  <string name="cloyuri_log_allow">Allow this app launch</string>
+  <string name="cloyuri_log_deny">Keep blocking</string>
+  <string name="cloyuri_log_missing_app">Uninstalled app</string>
+  <string name="cloyuri_log_pair">%1$s tried to open %2$s</string>
+</resources>

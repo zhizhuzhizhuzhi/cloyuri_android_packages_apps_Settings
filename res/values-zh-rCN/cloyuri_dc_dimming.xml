@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_dc_dimming_title">防闪烁</string>
+    <string name="cloyuri_dc_dimming_summary">通过最大限度地降低屏幕闪烁次数来减轻弱光条件下的眼部疲劳。可能会导致图像质量和色彩精确度下降，或功耗增加。</string>
+    <string name="cloyuri_dc_dimming_main_switch_title">使用防闪烁</string>
+    <string name="cloyuri_dc_dimming_keywords">防闪烁 防止 闪烁 眼睛 疲劳</string>
+</resources>

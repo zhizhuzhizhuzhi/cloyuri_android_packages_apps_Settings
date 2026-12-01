@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:title="@string/cloyuri_usb_peripherals">
+    <PreferenceCategory android:key="usb_ports" android:title="@string/cloyuri_usb_ports" />
+    <PreferenceCategory android:key="usb_devices" android:title="@string/cloyuri_usb_devices" />
+</PreferenceScreen>

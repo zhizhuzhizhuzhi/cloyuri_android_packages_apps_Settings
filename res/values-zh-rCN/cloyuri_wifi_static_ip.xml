@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_wifi_ipv4_settings">IPv4 设置</string>
+    <string-array name="cloyuri_wifi_ipv4_settings_entries">
+        <item>DHCP</item>
+        <item>静态</item>
+        <item>禁用</item>
+    </string-array>
+    <string name="cloyuri_wifi_ipv6_settings">IPv6 设置</string>
+    <string-array name="cloyuri_wifi_ipv6_settings_entries">
+        <item>自动 (SLAAC)</item>
+        <item>静态</item>
+        <item>SLAAC + 自定义 DNS</item>
+        <item>DHCPv6 (IA_NA)</item>
+        <item>禁用</item>
+    </string-array>
+    <string name="cloyuri_wifi_ipv6_address">IPv6 地址</string>
+    <string name="cloyuri_wifi_ipv6_gateway">IPv6 网关</string>
+    <string name="cloyuri_wifi_ipv6_prefix_length">IPv6 网络前缀长度</string>
+    <string name="cloyuri_wifi_ipv6_dns1">IPv6 DNS 1</string>
+    <string name="cloyuri_wifi_ipv6_dns2">IPv6 DNS 2</string>
+    <string name="cloyuri_wifi_ipv6_invalid_address">请输入有效的 IPv6 地址。</string>
+    <string name="cloyuri_wifi_ipv6_invalid_gateway">请输入有效的 IPv6 网关地址。</string>
+    <string name="cloyuri_wifi_ipv6_invalid_prefix_length">请输入 1 到 128 之间的 IPv6 网络前缀长度。</string>
+    <string name="cloyuri_wifi_ipv6_invalid_dns">请输入有效的 IPv6 DNS 地址。</string>
+    <string name="cloyuri_wifi_details_ipv6_gateway">IPv6 网关</string>
+</resources>

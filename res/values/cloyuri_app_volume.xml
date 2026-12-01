@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_app_volume_title">App volume</string>
+    <string name="cloyuri_app_volume_summary">Adjust media volume individually for each app</string>
+    <string name="cloyuri_app_volume_reset_all">Reset all</string>
+    <string name="cloyuri_app_volume_show_system">Show system apps</string>
+    <string name="cloyuri_app_volume_hide_system">Hide system apps</string>
+</resources>

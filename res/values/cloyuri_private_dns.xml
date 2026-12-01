@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_private_dns_title">Private DNS</string>
+    <string name="cloyuri_private_dns_follow_system">Follow system default</string>
+    <string name="cloyuri_private_dns_off">Off</string>
+    <string name="cloyuri_private_dns_automatic">Automatic</string>
+    <string name="cloyuri_private_dns_hostname">Private DNS provider hostname</string>
+    <string name="cloyuri_private_dns_hostname_hint">Enter hostname of DNS provider (e.g. dns.google)</string>
+    <string name="cloyuri_private_dns_hostname_invalid">Invalid hostname</string>
+</resources>

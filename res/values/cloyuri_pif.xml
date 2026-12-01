@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_pif_title">Play Integrity</string>
+    <string name="cloyuri_pif_summary">Manage Play Integrity profile and user keybox</string>
+    <string name="cloyuri_pif_enable">Use Play Integrity profile</string>
+    <string name="cloyuri_pif_enable_summary">Apply the imported profile or user keybox to Google Play services. Changes restart Google Play services and the Play Store.</string>
+    <string name="cloyuri_pif_category_profile">Profile</string>
+    <string name="cloyuri_pif_category_keybox">Keybox</string>
+    <string name="cloyuri_pif_import">Import profile</string>
+    <string name="cloyuri_pif_clear">Remove profile</string>
+    <string name="cloyuri_pif_clear_confirm">Remove the imported profile and restart Google Play services?</string>
+    <string name="cloyuri_pif_configured">Profile imported</string>
+    <string name="cloyuri_pif_missing">Choose a pif.json or .prop file</string>
+    <string name="cloyuri_pif_invalid">Invalid profile file. Import a UTF-8 JSON or property file with a valid FINGERPRINT.</string>
+    <string name="cloyuri_keybox_import">Import user keybox</string>
+    <string name="cloyuri_keybox_remove">Remove user keybox</string>
+    <string name="cloyuri_keybox_present">Keybox installed</string>
+    <string name="cloyuri_keybox_missing">Choose a keybox XML file</string>
+    <string name="cloyuri_keybox_remove_confirm">Remove the imported keybox and restart Google Play services?</string>
+    <string name="cloyuri_keybox_error">Invalid keybox XML file</string>
+</resources>

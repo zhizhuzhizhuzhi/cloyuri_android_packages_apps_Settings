@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+  <string name="cloyuri_usb_peripherals">USB ports and peripherals</string>
+  <string name="cloyuri_usb_ports">Physical ports</string>
+  <string name="cloyuri_usb_devices">Host devices</string>
+  <string name="cloyuri_usb_port_status">Power: %1$s · Data: %2$s · %3$s</string>
+  <string name="cloyuri_usb_bus_path">Bus and hub path: %1$s</string>
+  <string name="cloyuri_usb_interface">Config %1$d · Interface %2$d · Alt %3$d · Driver: %4$s</string>
+  <string name="cloyuri_usb_unbound">Unbound</string>
+  <string name="cloyuri_usb_driver_unknown">Unavailable</string>
+  <string name="cloyuri_usb_allow_data">Allow USB data on this port</string>
+  <string name="cloyuri_usb_change_failed">Could not change USB data access</string>
+  <string name="cloyuri_usb_none">No host devices connected</string>
+</resources>

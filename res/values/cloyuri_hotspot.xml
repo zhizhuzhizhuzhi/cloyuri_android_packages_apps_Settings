@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_hotspot_config">Advanced</string>
+    <string name="cloyuri_hotspot_address">Hotspot subnet and gateway</string>
+    <string name="cloyuri_hotspot_dns">Hotspot DNS</string>
+    <string name="cloyuri_hotspot_band">AP band</string>
+    <string name="cloyuri_hotspot_standard">Wi-Fi standard</string>
+    <string name="cloyuri_hotspot_hidden">Hide network name</string>
+    <string name="cloyuri_hotspot_auto">Automatic</string>
+    <string name="cloyuri_hotspot_legacy">Compatibility mode</string>
+    <string name="cloyuri_hotspot_error">Invalid or unsupported configuration</string>
+    <string name="cloyuri_hotspot_restart">Address and DNS changes take effect the next time the hotspot starts</string>
+    <string name="cloyuri_hotspot_country">Wi-Fi country or region</string>
+    <string name="cloyuri_hotspot_bridged">Current bridged bands</string>
+    <string name="cloyuri_hotspot_vpn">Share VPN over hotspot</string>
+    <string name="cloyuri_hotspot_vpn_summary">Route hotspot traffic through the active VPN connection</string>
+    <string name="cloyuri_hotspot_radio">Hotspot band and channel</string>
+    <string name="cloyuri_hotspot_frequency">Center frequency (MHz)</string>
+    <string name="cloyuri_hotspot_frequency_summary">Enter an allowed frequency for the selected band, or leave empty for automatic selection</string>
+    <string name="cloyuri_hotspot_radio_restart">Restart the hotspot to apply radio changes</string>
+    <string name="cloyuri_hotspot_dns_help">Specify IPv4 DNS servers for connected devices, or leave empty to use the default</string>
+    <string name="cloyuri_hotspot_country_help">Applies to Wi-Fi and hotspot. Leave empty for automatic selection</string>
+    <string name="cloyuri_hotspot_network_cat">Network</string>
+</resources>
