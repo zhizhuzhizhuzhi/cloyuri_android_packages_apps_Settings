@@ -27,11 +27,10 @@
     <string name="cloyuri_slot_ethernet">以太网</string>
     <string name="cloyuri_network_speed">实时网速</string>
     <string name="cloyuri_security_center">安全中心</string>
-    <string name="cloyuri_network_speed_hide_when_idle">无流量时隐藏</string>
-    <string name="cloyuri_network_speed_hide_when_idle_summary">上传和下载都为零时隐藏网速。</string>
+    <string name="cloyuri_network_speed_threshold">隐藏阈值</string>
     <string-array name="cloyuri_network_speed_mode_entries">
         <item>关闭</item>
         <item>始终显示</item>
-        <item>无流量时隐藏</item>
+        <item>低于阈值时隐藏</item>
     </string-array>
 </resources>

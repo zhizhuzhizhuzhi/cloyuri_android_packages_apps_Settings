@@ -297,6 +297,11 @@ SPDX-License-Identifier: BSD-3-Clause-Clear -->
                   android:exported="true"
                   android:permission="com.android.settings.permission.OPEN_CLOYURI_TASK_MANAGER" />
 
+        <activity android:name=".security.CloyuriPermissionEntryActivity"
+                  android:exported="true"
+                  android:permission="android.permission.GRANT_RUNTIME_PERMISSIONS"
+                  android:theme="@android:style/Theme.NoDisplay" />
+
         <activity android:name=".SubSettings"
                   android:exported="false"
                   android:theme="@style/Theme.SubSettings"

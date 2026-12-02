@@ -52,7 +52,7 @@
     <!-- App permissions -->
     <Preference
         android:key="privacy_manage_perms"
-        android:title="@string/app_permissions"
+        android:title="@string/cloyuri_permission_center"
         android:summary="@string/runtime_permissions_summary_control_app_access"
         settings:controller="com.android.settings.privacy.ManagePermissionsPreferenceController"/>
 

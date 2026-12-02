@@ -83,22 +83,6 @@
             android:key="cloyuri_sec_overview"
             android:title="@string/cloyuri_security_center"
             settings:controller="com.android.settings.security.CloyuriSecurityEntryPreferenceController" />
-        <Preference
-            android:key="cloyuri_sec_app_jump"
-            android:title="@string/cloyuri_sec_app_jump_title"
-            settings:controller="com.android.settings.security.CloyuriSecurityEntryPreferenceController" />
-        <Preference
-            android:key="cloyuri_sec_sensors"
-            android:title="@string/cloyuri_sec_sensors_title"
-            settings:controller="com.android.settings.security.CloyuriSecurityEntryPreferenceController" />
-        <Preference
-            android:key="cloyuri_sec_app_list"
-            android:title="@string/cloyuri_sec_app_list_title"
-            settings:controller="com.android.settings.security.CloyuriSecurityEntryPreferenceController" />
-        <Preference
-            android:key="cloyuri_sec_clipboard"
-            android:title="@string/cloyuri_sec_clipboard_title"
-            settings:controller="com.android.settings.security.CloyuriSecurityEntryPreferenceController" />
     </PreferenceCategory>
     <PreferenceCategory
         android:key="more_security_privacy_category"

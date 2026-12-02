@@ -5,12 +5,11 @@
     <string name="cloyuri_sec_app_list_title">应用列表</string>
     <string name="cloyuri_sec_clipboard_title">剪贴板读取</string>
     <string name="cloyuri_sec_by_app_title">按应用管理</string>
-    <string name="cloyuri_sec_jump_log_title">拦截记录</string>
+    <string name="cloyuri_sec_jump_log_title">应用拦截记录</string>
     <string name="cloyuri_sec_jump_log_empty">暂无拦截记录</string>
     <string name="cloyuri_sec_clear">清空</string>
     <string name="cloyuri_sec_all_allowed">全部允许</string>
     <string name="cloyuri_sec_denied_count">已禁 %1$d 个</string>
-    <string name="cloyuri_sec_hero_summary">已管控 %1$d 项 · 已拦截 %2$d 次</string>
     <string name="cloyuri_sec_search_hint">搜索应用</string>
     <string name="cloyuri_sec_filter_all">全部</string>
     <string name="cloyuri_sec_filter_denied">已禁止</string>
@@ -36,6 +35,6 @@
     <string name="cloyuri_sec_jump_filter_deny">始终拒绝</string>
     <string name="cloyuri_sec_jump_status_on">已开启</string>
     <string name="cloyuri_sec_jump_status_off">已关闭</string>
-    <string name="cloyuri_sec_category_title">应用隐私与防护</string>
+    <string name="cloyuri_sec_category_title">隐私与防护</string>
     <string name="cloyuri_sec_by_app_summary">按应用统一管理跳转拦截与敏感权限</string>
 </resources>

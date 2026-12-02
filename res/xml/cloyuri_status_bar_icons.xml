@@ -19,6 +19,12 @@
             android:dialogTitle="@string/cloyuri_network_speed"
             android:entries="@array/cloyuri_network_speed_mode_entries"
             android:entryValues="@array/cloyuri_network_speed_mode_values" />
+        <ListPreference
+            android:key="cloyuri_network_speed_hide_threshold"
+            android:persistent="false"
+            android:title="@string/cloyuri_network_speed_threshold"
+            android:dialogTitle="@string/cloyuri_network_speed_threshold"
+            settings:isPreferenceVisible="false" />
     </PreferenceCategory>
 
     <PreferenceCategory

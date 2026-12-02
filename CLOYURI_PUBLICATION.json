@@ -2,7 +2,30 @@
   "path": "packages/apps/Settings",
   "repository": "cloyuri_android_packages_apps_Settings",
   "source_revision": "b6d25af1613c96353098807fcaa19dc11611dc1d",
-  "history": "current source snapshot; upstream ancestry is not included",
   "excluded_files": [],
-  "verified_upstream_test_keys": []
+  "worktree_update_files": [
+    "AndroidManifest.xml",
+    "res/drawable/cloyuri_log_more.xml",
+    "res/layout/cloyuri_block_log_row.xml",
+    "res/layout/cloyuri_block_log_stats.xml",
+    "res/layout/cloyuri_security_center.xml",
+    "res/values-zh-rCN/cloyuri_block_log.xml",
+    "res/values-zh-rCN/cloyuri_display.xml",
+    "res/values-zh-rCN/cloyuri_permissions.xml",
+    "res/values-zh-rCN/cloyuri_security_center.xml",
+    "res/values/cloyuri_block_log.xml",
+    "res/values/cloyuri_display.xml",
+    "res/values/cloyuri_permissions.xml",
+    "res/values/cloyuri_security_center.xml",
+    "res/xml/cloyuri_status_bar_icons.xml",
+    "res/xml/privacy_dashboard_settings.xml",
+    "res/xml/safety_center_main_page.xml",
+    "res/xml/safety_center_privacy_controls_settings.xml",
+    "src/com/android/settings/display/CloyuriStatusBarIcons.java",
+    "src/com/android/settings/security/CloyuriBlockLogFragment.java",
+    "src/com/android/settings/security/CloyuriPermissionEntryActivity.java",
+    "src/com/android/settings/security/CloyuriSecurityCenter.java",
+    "src/com/android/settings/security/CloyuriSecurityEntryPreferenceController.java"
+  ],
+  "history": "Updates the previous published source without rewriting its history."
 }

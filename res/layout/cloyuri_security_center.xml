@@ -57,14 +57,6 @@
                             android:textSize="22sp"
                             android:textStyle="bold"
                             android:textColor="@color/settingslib_materialColorOnSurface"/>
-
-                        <TextView
-                            android:id="@+id/sec_hero_summary"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:textSize="13sp"
-                            android:textColor="?android:attr/textColorSecondary"/>
                     </LinearLayout>
                 </LinearLayout>
 
@@ -88,211 +80,13 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- 2x2 Permission Grid Row 1 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
-            android:orientation="horizontal">
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/sec_card_jump"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/settingslib_materialColorSurfaceContainer"
-                app:cardCornerRadius="22dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_settings_security"
-                        app:tint="?android:attr/colorAccent"
-                        android:importantForAccessibility="no"/>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="@string/cloyuri_sec_app_jump_title"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/settingslib_materialColorOnSurface"/>
-
-                    <TextView
-                        android:id="@+id/sec_count_jump"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textSize="13sp"
-                        android:textColor="?android:attr/textColorSecondary"/>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <Space
-                android:layout_width="12dp"
-                android:layout_height="wrap_content"/>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/sec_card_sensors"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/settingslib_materialColorSurfaceContainer"
-                app:cardCornerRadius="22dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_settings_privacy"
-                        app:tint="?android:attr/colorAccent"
-                        android:importantForAccessibility="no"/>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="@string/cloyuri_sec_sensors_title"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/settingslib_materialColorOnSurface"/>
-
-                    <TextView
-                        android:id="@+id/sec_count_sensors"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textSize="13sp"
-                        android:textColor="?android:attr/textColorSecondary"/>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
-
-        <!-- 2x2 Permission Grid Row 2 -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:orientation="horizontal">
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/sec_card_applist"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/settingslib_materialColorSurfaceContainer"
-                app:cardCornerRadius="22dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_apps"
-                        app:tint="?android:attr/colorAccent"
-                        android:importantForAccessibility="no"/>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="@string/cloyuri_sec_app_list_title"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/settingslib_materialColorOnSurface"/>
-
-                    <TextView
-                        android:id="@+id/sec_count_applist"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textSize="13sp"
-                        android:textColor="?android:attr/textColorSecondary"/>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <Space
-                android:layout_width="12dp"
-                android:layout_height="wrap_content"/>
-
-            <com.google.android.material.card.MaterialCardView
-                android:id="@+id/sec_card_clipboard"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:clickable="true"
-                android:focusable="true"
-                app:cardBackgroundColor="@color/settingslib_materialColorSurfaceContainer"
-                app:cardCornerRadius="22dp"
-                app:cardElevation="0dp"
-                app:strokeWidth="0dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <ImageView
-                        android:layout_width="24dp"
-                        android:layout_height="24dp"
-                        android:src="@drawable/ic_security_lock_24dp"
-                        app:tint="?android:attr/colorAccent"
-                        android:importantForAccessibility="no"/>
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="12dp"
-                        android:text="@string/cloyuri_sec_clipboard_title"
-                        android:textSize="16sp"
-                        android:textStyle="bold"
-                        android:textColor="@color/settingslib_materialColorOnSurface"/>
-
-                    <TextView
-                        android:id="@+id/sec_count_clipboard"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textSize="13sp"
-                        android:textColor="?android:attr/textColorSecondary"/>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-        </LinearLayout>
-
-        <!-- System Security Shortcuts Card -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/sec_card_jump"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
+            android:clickable="true"
+            android:focusable="true"
             app:cardBackgroundColor="@color/settingslib_materialColorSurfaceContainer"
             app:cardCornerRadius="22dp"
             app:cardElevation="0dp"
@@ -302,50 +96,31 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:padding="16dp">
 
-                <LinearLayout
-                    android:id="@+id/sec_row_permissions"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="20dp"
-                    android:paddingEnd="20dp">
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_settings_security"
+                    app:tint="?android:attr/colorAccent"
+                    android:importantForAccessibility="no"/>
 
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/app_permissions"
-                        android:textSize="16sp"
-                        android:textColor="@color/settingslib_materialColorOnSurface"/>
-                </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/cloyuri_sec_app_jump_title"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/settingslib_materialColorOnSurface"/>
 
-                <LinearLayout
-                    android:id="@+id/sec_row_privacy"
-                    android:layout_width="match_parent"
-                    android:layout_height="56dp"
-                    android:background="?android:attr/selectableItemBackground"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:orientation="horizontal"
-                    android:paddingStart="20dp"
-                    android:paddingEnd="20dp">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/privacy_dashboard_title"
-                        android:textSize="16sp"
-                        android:textColor="@color/settingslib_materialColorOnSurface"/>
-                </LinearLayout>
+                <TextView
+                    android:id="@+id/sec_count_jump"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textSize="13sp"
+                    android:textColor="?android:attr/textColorSecondary"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>

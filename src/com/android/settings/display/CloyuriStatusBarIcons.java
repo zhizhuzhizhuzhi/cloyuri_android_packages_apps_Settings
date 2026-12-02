@@ -28,9 +28,14 @@ public final class CloyuriStatusBarIcons extends SettingsPreferenceFragment {
     private static final String NETWORK_SPEED_SLOT = "network_speed";
     private static final String HIDE_SPEED_WHEN_IDLE = "cloyuri_network_speed_hide_when_idle";
     private static final String NETWORK_SPEED_MODE_KEY = "cloyuri_network_speed_mode";
+    private static final String NETWORK_SPEED_THRESHOLD = "cloyuri_network_speed_hide_threshold";
+    private static final int MIN_THRESHOLD_KB_PER_SECOND = 1;
+    private static final int MAX_THRESHOLD_KB_PER_SECOND = 10;
     private static final String MODE_OFF = "off";
     private static final String MODE_ALWAYS = "always";
     private static final String MODE_HIDE_WHEN_IDLE = "hide_when_idle";
+
+    private ListPreference mNetworkSpeedThreshold;
 
     private final ContentObserver mObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
         @Override public void onChange(boolean selfChange) { refresh(); }
@@ -42,6 +47,22 @@ public final class CloyuriStatusBarIcons extends SettingsPreferenceFragment {
         super.onCreate(state);
         addPreferencesFromResource(R.xml.cloyuri_status_bar_icons);
         bindGroup(getPreferenceScreen());
+        mNetworkSpeedThreshold = findPreference(NETWORK_SPEED_THRESHOLD);
+        int count = MAX_THRESHOLD_KB_PER_SECOND - MIN_THRESHOLD_KB_PER_SECOND + 1;
+        CharSequence[] entries = new CharSequence[count];
+        CharSequence[] values = new CharSequence[count];
+        for (int i = 0; i < count; i++) {
+            int threshold = MIN_THRESHOLD_KB_PER_SECOND + i;
+            entries[i] = getString(R.string.cloyuri_network_speed_threshold_value, threshold);
+            values[i] = Integer.toString(threshold);
+        }
+        mNetworkSpeedThreshold.setEntries(entries);
+        mNetworkSpeedThreshold.setEntryValues(values);
+        mNetworkSpeedThreshold.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
+        mNetworkSpeedThreshold.setOnPreferenceChangeListener((pref, value) ->
+                Settings.Secure.putInt(getContentResolver(), NETWORK_SPEED_THRESHOLD,
+                        Integer.parseInt(value.toString())));
+        refresh();
     }
 
     private void bindGroup(PreferenceGroup group) {
@@ -122,6 +143,11 @@ public final class CloyuriStatusBarIcons extends SettingsPreferenceFragment {
                 } else {
                     mode = MODE_ALWAYS;
                 }
+                mNetworkSpeedThreshold.setVisible(MODE_HIDE_WHEN_IDLE.equals(mode));
+                int threshold = Settings.Secure.getInt(getContentResolver(),
+                        NETWORK_SPEED_THRESHOLD, MIN_THRESHOLD_KB_PER_SECOND);
+                mNetworkSpeedThreshold.setValue(Integer.toString(
+                        Math.clamp(threshold, MIN_THRESHOLD_KB_PER_SECOND, MAX_THRESHOLD_KB_PER_SECOND)));
                 listPref.setValue(mode);
                 int idx = listPref.findIndexOfValue(mode);
                 if (idx >= 0 && listPref.getEntries() != null) {
@@ -142,6 +168,8 @@ public final class CloyuriStatusBarIcons extends SettingsPreferenceFragment {
                 false, mObserver);
         getContentResolver().registerContentObserver(Settings.Secure.getUriFor(HIDE_SPEED_WHEN_IDLE),
                 false, mObserver);
+        getContentResolver().registerContentObserver(
+                Settings.Secure.getUriFor(NETWORK_SPEED_THRESHOLD), false, mObserver);
         refresh();
     }
 

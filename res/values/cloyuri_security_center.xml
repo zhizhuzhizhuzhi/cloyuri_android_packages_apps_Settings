@@ -10,7 +10,6 @@
     <string name="cloyuri_sec_clear">Clear</string>
     <string name="cloyuri_sec_all_allowed">All allowed</string>
     <string name="cloyuri_sec_denied_count">%1$d denied</string>
-    <string name="cloyuri_sec_hero_summary">%1$d rules · %2$d blocked</string>
     <string name="cloyuri_sec_search_hint">Search apps</string>
     <string name="cloyuri_sec_filter_all">All</string>
     <string name="cloyuri_sec_filter_denied">Denied</string>
@@ -36,6 +35,6 @@
     <string name="cloyuri_sec_jump_filter_deny">Denied</string>
     <string name="cloyuri_sec_jump_status_on">Active</string>
     <string name="cloyuri_sec_jump_status_off">Off</string>
-    <string name="cloyuri_sec_category_title">App privacy guard</string>
+    <string name="cloyuri_sec_category_title">Privacy and protection</string>
     <string name="cloyuri_sec_by_app_summary">Manage app jump and privacy restrictions per app</string>
 </resources>

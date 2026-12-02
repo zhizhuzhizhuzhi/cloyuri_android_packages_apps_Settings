@@ -27,12 +27,12 @@
     <string name="cloyuri_slot_ethernet">Ethernet</string>
     <string name="cloyuri_network_speed">Network speed</string>
     <string name="cloyuri_security_center">Security center</string>
-    <string name="cloyuri_network_speed_hide_when_idle">Hide when idle</string>
-    <string name="cloyuri_network_speed_hide_when_idle_summary">Hide network speed when both upload and download are zero.</string>
+    <string name="cloyuri_network_speed_threshold">Hide below</string>
+    <string name="cloyuri_network_speed_threshold_value" translatable="false">%1$d KB/s</string>
     <string-array name="cloyuri_network_speed_mode_entries">
         <item>Off</item>
         <item>Always show</item>
-        <item>Hide when idle</item>
+        <item>Hide below threshold</item>
     </string-array>
     <string-array name="cloyuri_network_speed_mode_values" translatable="false">
         <item>off</item>
