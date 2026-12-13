@@ -198,7 +198,7 @@ public class WifiTetherSettings extends RestrictedDashboardFragment
             return;
         }
         mWifiHotspotSecurity.setVisible(isSpeedFeatureAvailable);
-        final boolean customRadio = CloyuriHotspotRadioPreferences.isSupportedDevice(requireContext());
+        final boolean customRadio = CloyuriHotspotRadioPreferences.isAdvancedHotspotEnabled(requireContext());
         mWifiHotspotSpeed.setVisible(isSpeedFeatureAvailable && !customRadio);
 
         // Speed feature supersedes the legacy Extend compatibility toggle; hide it when on.
@@ -291,7 +291,7 @@ public class WifiTetherSettings extends RestrictedDashboardFragment
             context.registerReceiver(mTetherChangeReceiver, TETHER_STATE_CHANGE_FILTER,
                     Context.RECEIVER_EXPORTED_UNAUDITED);
             mTetherReceiverRegistered = true;
-            if (CloyuriHotspotRadioPreferences.isSupportedDevice(requireContext()) && mWifiManager != null) {
+            if (CloyuriHotspotRadioPreferences.isAdvancedHotspotEnabled(requireContext()) && mWifiManager != null) {
                 if (mCloyuriHotspotRadio == null) {
                     mCloyuriHotspotRadio = new CloyuriHotspotRadioPreferences(context, mWifiManager);
                 }
@@ -459,9 +459,9 @@ public class WifiTetherSettings extends RestrictedDashboardFragment
                     mPasswordPreferenceController.getPasswordValidated(securityType),
                     securityType);
         }
-        // The device-enabled controls own the channel map. Do not reset it when
+        // The advanced hotspot controls own the channel map. Do not reset it when
         // changing the hotspot name, password or auto-shutdown preference.
-        if (CloyuriHotspotRadioPreferences.isSupportedDevice(requireContext())) {
+        if (CloyuriHotspotRadioPreferences.isAdvancedHotspotEnabled(requireContext())) {
             return configBuilder.build();
         }
 // QTI_BEGIN: 2021-07-13: WLAN: Softap: Add support for Dual Band (2G+5G) configuration from UI

@@ -77,7 +77,7 @@ public final class CloyuriHotspotSettings extends SettingsPreferenceFragment {
             if (capability != null && capability.getSupportedChannelList(masks[i]).length > 0)
                 bands.put(String.valueOf(masks[i]), names[i]);
         }
-        if (!CloyuriHotspotRadioPreferences.isSupportedDevice(requireContext()) && !bands.isEmpty()) {
+        if (!CloyuriHotspotRadioPreferences.isAdvancedHotspotEnabled(requireContext()) && !bands.isEmpty()) {
             int all = bands.keySet().stream().mapToInt(Integer::parseInt).reduce(0, (a,b) -> a | b);
             if (bands.size() > 1) bands.put(String.valueOf(all), getString(R.string.cloyuri_hotspot_auto));
             int[] currentBands = configuredBands(cfg);
@@ -89,22 +89,17 @@ public final class CloyuriHotspotSettings extends SettingsPreferenceFragment {
             addList(R.string.cloyuri_hotspot_band, bands, current,
                     v -> v.equals("bridged") || save(b -> b.setBand(Integer.parseInt(v))));
         }
-        Map<String,String> standards = new LinkedHashMap<>();
-        standards.put("0", getString(R.string.cloyuri_hotspot_auto));
-        standards.put(String.valueOf(ScanResult.WIFI_STANDARD_LEGACY), "802.11a/b/g");
-        standards.put(String.valueOf(ScanResult.WIFI_STANDARD_11N), "Wi-Fi 4");
-        if (bands.containsKey(String.valueOf(SoftApConfiguration.BAND_5GHZ))
-                && supportsApAc()) {
-            standards.put(String.valueOf(ScanResult.WIFI_STANDARD_11AC), "Wi-Fi 5");
-        }
-        if (capability != null && capability.areFeaturesSupported(SoftApCapability.SOFTAP_FEATURE_IEEE80211_AX))
-            standards.put(String.valueOf(ScanResult.WIFI_STANDARD_11AX), "Wi-Fi 6");
-String modeKey = "cloyuri_hotspot_standard";
-        if (Settings.Global.getInt(getContentResolver(), modeKey, 0) == ScanResult.WIFI_STANDARD_11BE) {
-            Settings.Global.putInt(getContentResolver(), modeKey, 0);
-        }
+        final String modeKey = HotspotStandardPolicy.KEY;
+        final Map<String, String> standards = HotspotStandardPolicy.choices(
+                getString(R.string.cloyuri_hotspot_auto),
+                bands.containsKey(String.valueOf(SoftApConfiguration.BAND_5GHZ))
+                        && supportsApAc(),
+                capability);
+        final String selected = String.valueOf(Settings.Global.getInt(
+                getContentResolver(), modeKey, 0));
+        final String visibleMode = standards.containsKey(selected) ? selected : "0";
         addList(R.string.cloyuri_hotspot_standard, standards,
-                String.valueOf(Settings.Global.getInt(getContentResolver(), modeKey, 0)), text -> {
+                visibleMode, text -> {
                     int mode = Integer.parseInt(text);
                     int[] selectedBands = configuredBands(wifi.getSoftApConfiguration());
                     if (mode != 0 && mode < ScanResult.WIFI_STANDARD_11AX
@@ -114,8 +109,7 @@ String modeKey = "cloyuri_hotspot_standard";
                     }
                     int old = Settings.Global.getInt(getContentResolver(), modeKey, 0);
                     if (!Settings.Global.putInt(getContentResolver(), modeKey, mode)) return error();
-                    boolean ok = save(b -> b.setIeee80211axEnabled(mode == 0 || mode >= ScanResult.WIFI_STANDARD_11AX)
-                            .setIeee80211beEnabled(false));
+                    boolean ok = save(b -> HotspotStandardPolicy.apply(b, mode, capability));
                     if (!ok) Settings.Global.putInt(getContentResolver(), modeKey, old);
                     return ok;
                 });
@@ -124,7 +118,7 @@ String modeKey = "cloyuri_hotspot_standard";
         hidden.setTitle(R.string.cloyuri_hotspot_hidden);
         hidden.setChecked(cfg.isHiddenSsid());
         hidden.setOnPreferenceChangeListener((p,v) -> save(b -> b.setHiddenSsid((boolean)v)));
-        if (!CloyuriHotspotRadioPreferences.isSupportedDevice(requireContext())) {
+        if (!CloyuriHotspotRadioPreferences.isAdvancedHotspotEnabled(requireContext())) {
             screen.addPreference(hidden);
         }
         SwitchPreferenceCompat vpn = new SwitchPreferenceCompat(requireContext());

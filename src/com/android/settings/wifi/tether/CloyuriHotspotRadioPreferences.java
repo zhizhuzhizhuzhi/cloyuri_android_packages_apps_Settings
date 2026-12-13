@@ -85,9 +85,10 @@ final class CloyuriHotspotRadioPreferences {
         mWifi = wifi;
     }
 
-    static boolean isSupportedDevice(Context context) {
-        return context.getResources().getBoolean(
-                com.android.internal.R.bool.config_cloyuriAdvancedHotspotSupported);
+    static boolean isAdvancedHotspotEnabled(Context context) {
+        return context.getSystemService(WifiManager.class) != null
+                && context.getResources().getBoolean(
+                        com.android.internal.R.bool.config_cloyuriAdvancedHotspotSupported);
     }
 
     void start(PreferenceScreen screen) {
@@ -135,14 +136,10 @@ final class CloyuriHotspotRadioPreferences {
         final int band = configured.size() == 1 ? configured.keyAt(0) : 0;
         final int channel = configured.size() == 1 ? configured.valueAt(0) : 0;
 
-        // === Category 1: Radio & Channel ===
-        // 1. Band (explicit bands ONLY — no Auto option!)
+        // Do not offer a band until the Soft AP reports usable channels.
         final Map<String, CharSequence> bandEntries = new LinkedHashMap<>();
         for (int i = 0; i < AP_BANDS.length; i++) {
-            final boolean supported = mCapability == null
-                    ? (AP_BANDS[i] != SoftApConfiguration.BAND_6GHZ)
-                    : supportedChannels(AP_BANDS[i], config).length != 0;
-            if (supported) {
+            if (supportedChannels(AP_BANDS[i], config).length != 0) {
                 bandEntries.put(Integer.toString(AP_BANDS[i]), BAND_LABELS[i]);
             }
         }
@@ -222,21 +219,15 @@ final class CloyuriHotspotRadioPreferences {
 
     private void addStandardPreference(
             SoftApConfiguration config, Map<String, CharSequence> bandEntries) {
-        final Map<String, String> standards = new LinkedHashMap<>();
-        standards.put("0", mContext.getString(R.string.cloyuri_hotspot_auto));
-        standards.put(String.valueOf(ScanResult.WIFI_STANDARD_LEGACY), "802.11a/b/g");
-        standards.put(String.valueOf(ScanResult.WIFI_STANDARD_11N), "Wi-Fi 4");
-        if (bandEntries.containsKey(String.valueOf(SoftApConfiguration.BAND_5GHZ)) && supportsApAc()) {
-            standards.put(String.valueOf(ScanResult.WIFI_STANDARD_11AC), "Wi-Fi 5");
-        }
-        if (mCapability != null && mCapability.areFeaturesSupported(
-                SoftApCapability.SOFTAP_FEATURE_IEEE80211_AX)) {
-            standards.put(String.valueOf(ScanResult.WIFI_STANDARD_11AX), "Wi-Fi 6");
-        }
-        final String modeKey = "cloyuri_hotspot_standard";
-        if (Settings.Global.getInt(mContext.getContentResolver(), modeKey, 0) == ScanResult.WIFI_STANDARD_11BE) {
-            Settings.Global.putInt(mContext.getContentResolver(), modeKey, 0);
-        }
+        final String modeKey = HotspotStandardPolicy.KEY;
+        final Map<String, String> standards = HotspotStandardPolicy.choices(
+                mContext.getString(R.string.cloyuri_hotspot_auto),
+                bandEntries.containsKey(String.valueOf(SoftApConfiguration.BAND_5GHZ))
+                        && supportsApAc(),
+                mCapability);
+        final String selected = String.valueOf(Settings.Global.getInt(
+                mContext.getContentResolver(), modeKey, 0));
+        final String visibleMode = standards.containsKey(selected) ? selected : "0";
         final ListPreference stdPref = new ListPreference(mContext);
         stdPref.setKey(modeKey);
         stdPref.setOrder(30);
@@ -244,8 +235,7 @@ final class CloyuriHotspotRadioPreferences {
         stdPref.setTitle(R.string.cloyuri_hotspot_standard);
         stdPref.setEntries(standards.values().toArray(new CharSequence[0]));
         stdPref.setEntryValues(standards.keySet().toArray(new String[0]));
-        stdPref.setValue(String.valueOf(Settings.Global.getInt(
-                mContext.getContentResolver(), modeKey, 0)));
+        stdPref.setValue(visibleMode);
         stdPref.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
         stdPref.setOnPreferenceChangeListener((p, value) -> {
             final int mode = Integer.parseInt(value.toString());
@@ -260,8 +250,7 @@ final class CloyuriHotspotRadioPreferences {
             final int old = Settings.Global.getInt(mContext.getContentResolver(), modeKey, 0);
             if (!Settings.Global.putInt(mContext.getContentResolver(), modeKey, mode)) return error();
             final boolean ok = save(
-                    b -> b.setIeee80211axEnabled(mode == 0 || mode >= ScanResult.WIFI_STANDARD_11AX)
-                            .setIeee80211beEnabled(false),
+                    b -> HotspotStandardPolicy.apply(b, mode, mCapability),
                     false);
             if (!ok) Settings.Global.putInt(mContext.getContentResolver(), modeKey, old);
             return ok;
