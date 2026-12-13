@@ -16,28 +16,27 @@
 
 package com.android.settings.network;
 
-import android.app.AlertDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.provider.Settings;
 import android.text.Editable;
-import android.text.InputType;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.Log;
-import android.util.TypedValue;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.LinearLayout;
 import android.widget.RadioButton;
 import android.widget.RadioGroup;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
 
 import com.android.settings.R;
-import com.google.common.net.InternetDomainName;
+
+import com.google.android.material.textfield.TextInputLayout;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -134,25 +133,17 @@ public final class CloyuriPrivateDnsOverrides {
         final Entry entry = get(context, key);
         switch (entry.mode) {
             case MODE_OFF:
-                return context.getString(R.string.cloyuri_private_dns_off);
+                return context.getString(com.android.settingslib.R.string.private_dns_mode_off);
             case MODE_OPPORTUNISTIC:
-                return context.getString(R.string.cloyuri_private_dns_automatic);
+                return context.getString(com.android.settingslib.R.string.private_dns_mode_opportunistic);
             case MODE_HOSTNAME:
                 return !TextUtils.isEmpty(entry.specifier)
                         ? entry.specifier
-                        : context.getString(R.string.cloyuri_private_dns_hostname);
+                        : context.getString(com.android.settingslib.R.string.private_dns_mode_provider);
             case MODE_FOLLOW:
             default:
                 return context.getString(R.string.cloyuri_private_dns_follow_system);
         }
-    }
-
-    public static boolean isValidHostname(@Nullable String host) {
-        if (TextUtils.isEmpty(host)) {
-            return false;
-        }
-        final String trimmed = host.trim();
-        return !TextUtils.isEmpty(trimmed) && InternetDomainName.isValid(trimmed);
     }
 
     public static void showDialog(
@@ -161,137 +152,74 @@ public final class CloyuriPrivateDnsOverrides {
             @Nullable String targetLabel,
             @Nullable Runnable onSaved) {
         final Entry current = get(context, key);
-        final int padH = dpToPx(context, 24);
-        final int padV = dpToPx(context, 12);
+        final AlertDialog.Builder builder = new AlertDialog.Builder(context);
+        final View content = LayoutInflater.from(builder.getContext())
+                .inflate(R.layout.private_dns_mode_dialog, null);
+        PrivateDnsModeDialogPreference.bindDialogLabels(context, content);
 
-        final LinearLayout container = new LinearLayout(context);
-        container.setOrientation(LinearLayout.VERTICAL);
-        container.setPadding(padH, padV, padH, padV);
+        final RadioGroup group = content.findViewById(R.id.private_dns_radio_group);
+        final RadioButton follow = content.findViewById(R.id.private_dns_mode_follow_system);
+        follow.setText(R.string.cloyuri_private_dns_follow_system);
+        follow.setVisibility(View.VISIBLE);
+        group.check(switch (current.mode) {
+            case MODE_OFF -> R.id.private_dns_mode_off;
+            case MODE_OPPORTUNISTIC -> R.id.private_dns_mode_opportunistic;
+            case MODE_HOSTNAME -> R.id.private_dns_mode_provider;
+            default -> R.id.private_dns_mode_follow_system;
+        });
 
-        final RadioGroup group = new RadioGroup(context);
-        group.setOrientation(RadioGroup.VERTICAL);
-
-        final RadioButton rbFollow = new RadioButton(context);
-        rbFollow.setId(View.generateViewId());
-        rbFollow.setText(R.string.cloyuri_private_dns_follow_system);
-
-        final RadioButton rbOff = new RadioButton(context);
-        rbOff.setId(View.generateViewId());
-        rbOff.setText(R.string.cloyuri_private_dns_off);
-
-        final RadioButton rbAuto = new RadioButton(context);
-        rbAuto.setId(View.generateViewId());
-        rbAuto.setText(R.string.cloyuri_private_dns_automatic);
-
-        final RadioButton rbHost = new RadioButton(context);
-        rbHost.setId(View.generateViewId());
-        rbHost.setText(R.string.cloyuri_private_dns_hostname);
-
-        group.addView(rbFollow);
-        group.addView(rbOff);
-        group.addView(rbAuto);
-        group.addView(rbHost);
-        container.addView(group);
-
-        final EditText hostInput = new EditText(context);
-        hostInput.setHint(R.string.cloyuri_private_dns_hostname_hint);
-        hostInput.setSingleLine(true);
-        hostInput.setInputType(
-                InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
-        hostInput.setText(current.specifier);
-        final LinearLayout.LayoutParams editLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        editLp.topMargin = dpToPx(context, 8);
-        editLp.setMarginStart(dpToPx(context, 28));
-        hostInput.setLayoutParams(editLp);
-        container.addView(hostInput);
-
-        switch (current.mode) {
-            case MODE_OFF:
-                group.check(rbOff.getId());
-                break;
-            case MODE_OPPORTUNISTIC:
-                group.check(rbAuto.getId());
-                break;
-            case MODE_HOSTNAME:
-                group.check(rbHost.getId());
-                break;
-            case MODE_FOLLOW:
-            default:
-                group.check(rbFollow.getId());
-                break;
-        }
-
-        final String title = TextUtils.isEmpty(targetLabel)
-                ? context.getString(R.string.cloyuri_private_dns_title)
-                : context.getString(R.string.cloyuri_private_dns_title) + " (" + targetLabel + ")";
-
-        final AlertDialog dialog = new AlertDialog.Builder(context)
-                .setTitle(title)
-                .setView(container)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.save, (d, which) -> {
-                    final int checked = group.getCheckedRadioButtonId();
-                    final Entry next;
-                    if (checked == rbOff.getId()) {
-                        next = new Entry(MODE_OFF, "");
-                    } else if (checked == rbAuto.getId()) {
-                        next = new Entry(MODE_OPPORTUNISTIC, "");
-                    } else if (checked == rbHost.getId()) {
-                        final String host = hostInput.getText().toString().trim();
-                        if (!isValidHostname(host)) {
-                            return;
-                        }
-                        next = new Entry(MODE_HOSTNAME, host);
-                    } else {
-                        next = new Entry(MODE_FOLLOW, "");
-                    }
-                    set(context, key, next);
-                    if (onSaved != null) {
-                        onSaved.run();
-                    }
-                })
-                .create();
-
-        final Runnable updateUi = () -> {
-            final boolean isHostMode = group.getCheckedRadioButtonId() == rbHost.getId();
-            hostInput.setEnabled(isHostMode);
-            hostInput.setVisibility(isHostMode ? View.VISIBLE : View.GONE);
-            final Button saveBtn = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
-            if (saveBtn != null) {
-                if (!isHostMode) {
-                    saveBtn.setEnabled(true);
-                    hostInput.setError(null);
-                } else {
-                    final String text = hostInput.getText().toString().trim();
-                    final boolean valid = isValidHostname(text);
-                    saveBtn.setEnabled(valid);
-                    if (!TextUtils.isEmpty(text) && !valid) {
-                        hostInput.setError(
-                                context.getString(R.string.cloyuri_private_dns_hostname_invalid));
-                    } else {
-                        hostInput.setError(null);
-                    }
-                }
-            }
-        };
-
-        group.setOnCheckedChangeListener((g, id) -> updateUi.run());
-        hostInput.addTextChangedListener(new TextWatcher() {
+        final TextInputLayout hostnameLayout =
+                content.findViewById(R.id.private_dns_mode_provider_hostname_layout);
+        final EditText hostname = content.findViewById(R.id.private_dns_mode_provider_hostname);
+        hostname.setText(current.specifier);
+        hostnameLayout.setEnabled(MODE_HOSTNAME.equals(current.mode));
+        group.setOnCheckedChangeListener((g, checkedId) -> {
+            hostnameLayout.setEnabled(checkedId == R.id.private_dns_mode_provider);
+            hostnameLayout.setErrorEnabled(false);
+        });
+        hostname.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
             @Override public void afterTextChanged(Editable s) {
-                updateUi.run();
+                hostnameLayout.setErrorEnabled(false);
             }
         });
 
-        dialog.setOnShowListener(d -> updateUi.run());
+        final CharSequence title = TextUtils.isEmpty(targetLabel)
+                ? context.getText(R.string.cloyuri_private_dns_title)
+                : context.getString(R.string.cloyuri_private_dns_title_for_network, targetLabel);
+        final AlertDialog dialog = builder.setTitle(title)
+                .setView(content)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.save, null)
+                .create();
+        dialog.setOnShowListener(ignored -> {
+            final Button save = dialog.getButton(DialogInterface.BUTTON_POSITIVE);
+            save.setOnClickListener(v -> {
+                final int checked = group.getCheckedRadioButtonId();
+                final Entry next;
+                if (checked == R.id.private_dns_mode_provider) {
+                    final String host = hostname.getText().toString().trim();
+                    final int error = PrivateDnsModeDialogPreference.getHostnameError(host);
+                    if (error != 0) {
+                        hostnameLayout.setError(context.getString(error));
+                        return;
+                    }
+                    next = new Entry(MODE_HOSTNAME, host);
+                } else if (checked == R.id.private_dns_mode_off) {
+                    next = new Entry(MODE_OFF, "");
+                } else if (checked == R.id.private_dns_mode_opportunistic) {
+                    next = new Entry(MODE_OPPORTUNISTIC, "");
+                } else {
+                    next = new Entry(MODE_FOLLOW, "");
+                }
+                set(context, key, next);
+                if (onSaved != null) {
+                    onSaved.run();
+                }
+                dialog.dismiss();
+            });
+        });
         dialog.show();
-    }
-
-    private static int dpToPx(@NonNull Context context, int dp) {
-        return Math.round(TypedValue.applyDimension(
-                TypedValue.COMPLEX_UNIT_DIP, dp, context.getResources().getDisplayMetrics()));
     }
 }

@@ -141,6 +141,19 @@ public class PrivateDnsModeDialogPreference extends CustomDialogPreferenceCompat
         mRadioGroup.check(PRIVATE_DNS_MAP.getOrDefault(mMode, R.id.private_dns_mode_opportunistic));
         mRadioGroup.setOnCheckedChangeListener(this);
 
+        mHostnameLayout = view.findViewById(R.id.private_dns_mode_provider_hostname_layout);
+        mHostnameText = view.findViewById(R.id.private_dns_mode_provider_hostname);
+        if (mHostnameText != null) {
+            mHostnameText.setText(ConnectivitySettingsManager.getPrivateDnsHostname(context));
+            mHostnameText.addTextChangedListener(this);
+        }
+
+        bindDialogLabels(context, view);
+
+        updateDialogInfo();
+    }
+
+    static void bindDialogLabels(Context context, View view) {
         // Initial radio button text
         final RadioButton offRadioButton = view.findViewById(R.id.private_dns_mode_off);
         offRadioButton.setText(com.android.settingslib.R.string.private_dns_mode_off);
@@ -150,13 +163,6 @@ public class PrivateDnsModeDialogPreference extends CustomDialogPreferenceCompat
                 com.android.settingslib.R.string.private_dns_mode_opportunistic);
         final RadioButton providerRadioButton = view.findViewById(R.id.private_dns_mode_provider);
         providerRadioButton.setText(com.android.settingslib.R.string.private_dns_mode_provider);
-
-        mHostnameLayout = view.findViewById(R.id.private_dns_mode_provider_hostname_layout);
-        mHostnameText = view.findViewById(R.id.private_dns_mode_provider_hostname);
-        if (mHostnameText != null) {
-            mHostnameText.setText(ConnectivitySettingsManager.getPrivateDnsHostname(context));
-            mHostnameText.addTextChangedListener(this);
-        }
 
         final TextView helpTextView = view.findViewById(R.id.private_dns_help_info);
         helpTextView.setMovementMethod(LinkMovementMethod.getInstance());
@@ -171,8 +177,13 @@ public class PrivateDnsModeDialogPreference extends CustomDialogPreferenceCompat
         } else {
             helpTextView.setText("");
         }
+    }
 
-        updateDialogInfo();
+    static int getHostnameError(String hostname) {
+        if (hostname.isEmpty()) {
+            return R.string.private_dns_field_require;
+        }
+        return InternetDomainName.isValid(hostname) ? 0 : R.string.private_dns_hostname_invalid;
     }
 
     @Override
@@ -255,19 +266,15 @@ public class PrivateDnsModeDialogPreference extends CustomDialogPreferenceCompat
                 Log.e(TAG, "Can't find hostname resources!");
                 return;
             }
-            if (mHostnameText.getText().isEmpty()) {
-                mHostnameLayout.setError(context.getString(R.string.private_dns_field_require));
-                Log.w(TAG, "The hostname is empty!");
-                return;
-            }
-            if (!InternetDomainName.isValid(mHostnameText.getText().toString())) {
-                mHostnameLayout.setError(context.getString(R.string.private_dns_hostname_invalid));
-                Log.w(TAG, "The hostname is invalid!");
+            String hostname = mHostnameText.getText().toString();
+            int error = getHostnameError(hostname);
+            if (error != 0) {
+                mHostnameLayout.setError(context.getString(error));
+                Log.w(TAG, "Missing or invalid Private DNS hostname");
                 return;
             }
 
-            ConnectivitySettingsManager.setPrivateDnsHostname(context,
-                    mHostnameText.getText().toString());
+            ConnectivitySettingsManager.setPrivateDnsHostname(context, hostname);
         }
 
         ConnectivitySettingsManager.setPrivateDnsMode(context, mMode);

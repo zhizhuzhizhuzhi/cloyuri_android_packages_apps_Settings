@@ -11,7 +11,7 @@
 
     <ImageView
         android:layout_width="104dp"
-        android:layout_height="108dp"
+        android:layout_height="104dp"
         android:contentDescription="@null"
         android:importantForAccessibility="no"
         android:src="@drawable/cloyuri_logo" />

@@ -1,12 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Copyright (C) 2026 Cloyuri OS. SPDX-License-Identifier: Apache-2.0 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
- android:width="160dp" android:height="164dp" android:viewportWidth="420" android:viewportHeight="430">
- <path android:fillColor="#A99AF3" android:pathData="M310 60C261 24 201 22 146 39C54 67-5 151 13 241C29 328 95 397 179 417C234 430 294 418 315 387C341 366 367 333 386 290C336 263 299 298 253 309C218 318 184 316 150 293C114 268 101 234 106 207C121 155 171 112 224 113C253 112 277 123 295 106Z"/>
- <group>
-  <clip-path android:pathData="M310 60C261 24 201 22 146 39C54 67-5 151 13 241C29 328 95 397 179 417C234 430 294 418 315 387C341 366 367 333 386 290C336 263 299 298 253 309C218 318 184 316 150 293C114 268 101 234 106 207C121 155 171 112 224 113C253 112 277 123 295 106Z"/>
-  <path android:fillColor="#9984E1" android:pathData="M106 207C76 248 43 299 55 343C92 391 147 420 201 420C249 421 282 409 315 387C264 393 217 367 183 337C139 297 115 253 106 207Z"/>
- </group>
- <path android:fillColor="#83D9C0" android:pathData="M106 207C101 234 114 268 150 293C184 316 218 318 253 309C299 298 336 263 386 290C367 333 341 366 315 387C264 393 217 367 183 337C139 297 115 253 106 207Z"/>
- <path android:fillColor="#83D9C0" android:pathData="M258 114C290 109 296 75 315 48C343 10 375 21 415 3C405 43 412 82 364 103C333 121 296 117 258 114Z"/>
+    android:width="104dp"
+    android:height="104dp"
+    android:viewportWidth="1254"
+    android:tint="@color/cloyuri_logo_tint"
+    android:viewportHeight="1254">
+    <path android:fillColor="#141416"
+        android:pathData="M627 167 C602 292 493 379 493 489 C493 586 607 598 627 764 C647 598 761 586 761 489 C761 379 652 292 627 167 Z" />
+    <path android:fillColor="#141416"
+        android:pathData="M111 535 C203 565 278 510 365 515 C478 518 534 594 590 736 C535 680 474 653 403 669 C484 675 545 711 592 769 C527 731 482 722 426 739 C297 777 229 617 111 535 Z" />
+    <path android:fillColor="#141416"
+        android:pathData="M260 1077 C282 925 310 829 404 777 C465 742 549 752 605 800 C596 895 541 918 455 950 C365 982 303 1017 260 1077 Z" />
+    <group android:pivotX="627" android:scaleX="-1">
+        <path android:fillColor="#141416"
+            android:pathData="M111 535 C203 565 278 510 365 515 C478 518 534 594 590 736 C535 680 474 653 403 669 C484 675 545 711 592 769 C527 731 482 722 426 739 C297 777 229 617 111 535 Z" />
+        <path android:fillColor="#141416"
+            android:pathData="M260 1077 C282 925 310 829 404 777 C465 742 549 752 605 800 C596 895 541 918 455 950 C365 982 303 1017 260 1077 Z" />
+    </group>
 </vector>

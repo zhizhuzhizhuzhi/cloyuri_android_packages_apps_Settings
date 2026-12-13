@@ -34,6 +34,11 @@
             android:layout_marginStart="@dimen/developer_option_dialog_margin_start">
 
             <include
+                android:id="@+id/private_dns_mode_follow_system"
+                android:visibility="gone"
+                layout="@layout/preference_widget_dialog_radiobutton"/>
+
+            <include
                 android:id="@+id/private_dns_mode_off"
                 layout="@layout/preference_widget_dialog_radiobutton"/>
 
