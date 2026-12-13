@@ -292,7 +292,7 @@ public final class CloyuriBlockLogFragment extends InstrumentedFragment {
         SearchView searchView = new SearchView(requireContext());
         searchView.setQueryHint(getString(R.string.cloyuri_log_search));
         MenuItem search = menu.add(0, MENU_SEARCH, 0, R.string.cloyuri_log_search)
-                .setIcon(android.R.drawable.ic_menu_search).setActionView(searchView);
+                .setIcon(R.drawable.cloyuri_md_search).setActionView(searchView);
         search.setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM
                 | MenuItem.SHOW_AS_ACTION_COLLAPSE_ACTION_VIEW);
         if (!query.isEmpty()) {

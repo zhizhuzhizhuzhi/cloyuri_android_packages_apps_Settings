@@ -80,48 +80,88 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <include android:id="@+id/sec_card_jump"
+            layout="@layout/cloyuri_sec_control_card" />
+
+        <include android:id="@+id/sec_open_sensors"
+            layout="@layout/cloyuri_sec_control_card" />
+
+        <include android:id="@+id/sec_open_app_list"
+            layout="@layout/cloyuri_sec_control_card" />
+
+        <include android:id="@+id/sec_open_clipboard"
+            layout="@layout/cloyuri_sec_control_card" />
+
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/sec_card_jump"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="14dp"
-            android:clickable="true"
-            android:focusable="true"
             app:cardBackgroundColor="@color/settingslib_materialColorSurfaceContainer"
             app:cardCornerRadius="22dp"
             app:cardElevation="0dp"
             app:strokeWidth="0dp">
-
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <ImageView
-                    android:layout_width="24dp"
-                    android:layout_height="24dp"
-                    android:src="@drawable/ic_settings_security"
-                    app:tint="?android:attr/colorAccent"
-                    android:importantForAccessibility="no"/>
-
+                android:orientation="vertical">
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:id="@+id/sec_open_by_app"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/cloyuri_sec_app_jump_title"
+                    android:minHeight="56dp"
+                    android:paddingHorizontal="20dp"
+                    android:paddingVertical="12dp"
+                    android:gravity="center_vertical"
+                    android:text="@string/cloyuri_sec_by_app_title"
                     android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:textColor="@color/settingslib_materialColorOnSurface"/>
-
+                    android:textColor="@color/settingslib_materialColorOnSurface"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true" />
                 <TextView
-                    android:id="@+id/sec_count_jump"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/sec_open_permissions"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:textSize="13sp"
-                    android:textColor="?android:attr/textColorSecondary"/>
+                    android:minHeight="56dp"
+                    android:paddingHorizontal="20dp"
+                    android:paddingVertical="12dp"
+                    android:gravity="center_vertical"
+                    android:text="@string/app_permissions"
+                    android:textSize="16sp"
+                    android:textColor="@color/settingslib_materialColorOnSurface"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true" />
+                <TextView
+                    android:id="@+id/sec_open_special"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
+                    android:paddingHorizontal="20dp"
+                    android:paddingVertical="12dp"
+                    android:gravity="center_vertical"
+                    android:text="@string/special_access"
+                    android:textSize="16sp"
+                    android:textColor="@color/settingslib_materialColorOnSurface"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true" />
+                <TextView
+                    android:id="@+id/sec_open_privacy"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="56dp"
+                    android:paddingHorizontal="20dp"
+                    android:paddingVertical="12dp"
+                    android:gravity="center_vertical"
+                    android:text="@string/privacy_dashboard_title"
+                    android:textSize="16sp"
+                    android:textColor="@color/settingslib_materialColorOnSurface"
+                    android:background="?android:attr/selectableItemBackground"
+                    android:clickable="true"
+                    android:focusable="true" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

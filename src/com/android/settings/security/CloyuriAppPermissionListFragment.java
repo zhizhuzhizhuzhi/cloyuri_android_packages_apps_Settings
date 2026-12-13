@@ -29,7 +29,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.settings.R;
 import com.android.settings.core.InstrumentedFragment;
-import com.google.android.material.chip.Chip;
+import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -56,8 +56,8 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
 
     private String mMode = CloyuriSecurityStore.MODE_APP_JUMP;
     private String mQuery = "";
-    private boolean mOnlyDenied = false;
-    private boolean mShowSystem = false;
+    private int mFilter = R.id.sec_chip_all;
+    private boolean mLoaded;
 
     private final List<AppRow> mAllRows = new ArrayList<>();
     private final List<AppRow> mFilteredRows = new ArrayList<>();
@@ -112,13 +112,11 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
         final Context themed = new ContextThemeWrapper(
                 requireContext(), com.google.android.material.R.style.Theme_Material3_DynamicColors_DayNight);
         final View root = inflater.cloneInContext(themed)
-                .inflate(R.layout.cloyuri_sec_app_list, container, false);
+                .inflate(R.layout.cloyuri_sec_permission_list, container, false);
 
         final TextInputEditText searchInput = root.findViewById(R.id.sec_search_input);
-        final Chip chipAll = root.findViewById(R.id.sec_chip_all);
-        final Chip chipDenied = root.findViewById(R.id.sec_chip_denied);
-        final Chip chipSystem = root.findViewById(R.id.sec_chip_system);
-        chipSystem.setVisibility(View.GONE);
+        final ChipGroup filters = root.findViewById(R.id.sec_filter_chips);
+        mLoaded = false;
         final RecyclerView recycler = root.findViewById(R.id.sec_recycler);
 
         recycler.setLayoutManager(new LinearLayoutManager(themed));
@@ -134,20 +132,9 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
             }
         });
 
-        chipAll.setOnClickListener(v -> {
-            mOnlyDenied = false;
-            chipAll.setChecked(true);
-            chipDenied.setChecked(false);
-            applyFilter();
-        });
-        chipDenied.setOnClickListener(v -> {
-            mOnlyDenied = true;
-            chipAll.setChecked(false);
-            chipDenied.setChecked(true);
-            applyFilter();
-        });
-        chipSystem.setOnCheckedChangeListener((btn, checked) -> {
-            mShowSystem = checked;
+        filters.check(mFilter);
+        filters.setOnCheckedStateChangeListener((group, ids) -> {
+            mFilter = ids.isEmpty() ? R.id.sec_chip_all : ids.get(0);
             applyFilter();
         });
 
@@ -174,10 +161,10 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
             final List<ApplicationInfo> targets = new ArrayList<>();
             for (AppRow row : mFilteredRows) {
                 targets.add(row.appInfo);
-                row.denied = !allow;
+
             }
             CloyuriSecurityStore.setAllAllowed(requireContext(), mMode, targets, allow);
-            applyFilter();
+            loadApps();
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -208,6 +195,7 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
             });
             mMainHandler.post(() -> {
                 if (!isAdded()) return;
+                mLoaded = true;
                 mAllRows.clear();
                 mAllRows.addAll(rows);
                 applyFilter();
@@ -218,8 +206,9 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
     private void applyFilter() {
         mFilteredRows.clear();
         for (AppRow r : mAllRows) {
-            if (!mShowSystem && r.isSystem && !r.denied) continue;
-            if (mOnlyDenied && !r.denied) continue;
+            if (r.isSystem && !r.denied) continue;
+            if (mFilter == R.id.sec_chip_denied && !r.denied) continue;
+            if (mFilter == R.id.sec_chip_allowed && r.denied) continue;
             if (!mQuery.isEmpty()
                     && !r.labelLower.contains(mQuery)
                     && !r.packageName.toLowerCase(Locale.ROOT).contains(mQuery)) {
@@ -228,6 +217,11 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
             mFilteredRows.add(r);
         }
         if (mAdapter != null) mAdapter.notifyDataSetChanged();
+        View root = getView();
+        if (root != null) {
+            root.findViewById(R.id.sec_apps_empty).setVisibility(
+                    mLoaded && mFilteredRows.isEmpty() ? View.VISIBLE : View.GONE);
+        }
     }
 
     private final class AppAdapter extends RecyclerView.Adapter<AppHolder> {
@@ -235,7 +229,7 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
         @Override
         public AppHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
             final View v = LayoutInflater.from(parent.getContext())
-                    .inflate(R.layout.cloyuri_sec_app_row, parent, false);
+                    .inflate(R.layout.cloyuri_sec_permission_row, parent, false);
             return new AppHolder(v);
         }
 
@@ -244,13 +238,20 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
             final AppRow row = mFilteredRows.get(pos);
             h.icon.setImageDrawable(row.icon);
             h.title.setText(row.label);
-            h.badge.setVisibility(View.GONE);
+            h.badge.setVisibility(View.VISIBLE);
+            h.badge.setText(row.denied ? R.string.cloyuri_sec_filter_denied
+                    : R.string.cloyuri_sec_filter_allowed);
             h.sw.setOnCheckedChangeListener(null);
             h.sw.setChecked(!row.denied);
             h.sw.setOnCheckedChangeListener((btn, checked) -> {
-                row.denied = !checked;
+
                 CloyuriSecurityStore.setAllowed(
                         requireContext(), mMode, row.packageName, row.appInfo.uid, checked);
+                row.denied = CloyuriSecurityStore.isDenied(
+                        requireContext(), mMode, row.packageName, row.appInfo.uid);
+                h.itemView.post(() -> {
+                    if (getView() != null) applyFilter();
+                });
             });
             h.itemView.setOnClickListener(v -> h.sw.toggle());
         }

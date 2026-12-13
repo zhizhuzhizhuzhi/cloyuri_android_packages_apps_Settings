@@ -126,7 +126,7 @@ public final class CloyuriAppJumpRulesFragment extends InstrumentedFragment {
             applyFilter();
         });
 
-        root.findViewById(R.id.jump_btn_add).setOnClickListener(v -> startAddRuleFlow());
+
         return root;
     }
 
@@ -144,12 +144,19 @@ public final class CloyuriAppJumpRulesFragment extends InstrumentedFragment {
 
     @Override
     public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
+        menu.add(Menu.NONE, R.id.jump_btn_add, 0, R.string.cloyuri_sec_jump_add_rule)
+                .setIcon(R.drawable.cloyuri_md_add)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         menu.add(Menu.NONE, MENU_CLEAR_ALL, Menu.NONE, R.string.cloyuri_sec_clear);
         super.onCreateOptionsMenu(menu, inflater);
     }
 
     @Override
     public boolean onOptionsItemSelected(@NonNull MenuItem item) {
+        if (item.getItemId() == R.id.jump_btn_add) {
+            startAddRuleFlow();
+            return true;
+        }
         if (item.getItemId() == MENU_CLEAR_ALL) {
             CloyuriSecurityStore.clearJumpRules(requireContext());
             loadRules();

@@ -37,4 +37,6 @@
     <string name="cloyuri_sec_jump_status_off">Off</string>
     <string name="cloyuri_sec_category_title">Privacy and protection</string>
     <string name="cloyuri_sec_by_app_summary">Manage app jump and privacy restrictions per app</string>
+    <string name="cloyuri_sec_filter_allowed">Allowed</string>
+    <string name="cloyuri_sec_apps_empty">No matching apps</string>
 </resources>

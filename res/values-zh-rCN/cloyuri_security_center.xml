@@ -37,4 +37,6 @@
     <string name="cloyuri_sec_jump_status_off">已关闭</string>
     <string name="cloyuri_sec_category_title">隐私与防护</string>
     <string name="cloyuri_sec_by_app_summary">按应用统一管理跳转拦截与敏感权限</string>
+    <string name="cloyuri_sec_filter_allowed">已允许</string>
+    <string name="cloyuri_sec_apps_empty">没有符合条件的应用</string>
 </resources>
