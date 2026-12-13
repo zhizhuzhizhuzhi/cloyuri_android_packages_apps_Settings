@@ -1,0 +1,13 @@
+<resources>
+    <string name="cloyuri_fan_mode">散热风扇</string>
+    <string name="cloyuri_fan_auto">自动</string>
+    <string name="cloyuri_fan_manual">手动</string>
+    <string name="cloyuri_fan_off">关闭</string>
+    <string name="cloyuri_fan_speed">风扇转速（千转/分钟）</string>
+    <string name="cloyuri_fan_unavailable">风扇控制服务不可用</string>
+    <string name="cloyuri_fan_write_failed">无法应用风扇转速</string>
+    <string name="cloyuri_fan_sensor_failed">温度传感器不可用，已使用最高转速</string>
+    <string name="cloyuri_fan_pending">正在等待风扇反馈</string>
+    <string name="cloyuri_fan_status">目标：%1$d 转/分钟 · 实际：%2$d 转/分钟</string>
+    <string name="cloyuri_fan_selected_speed">%1$d 转/分钟</string>
+</resources>

@@ -185,7 +185,6 @@
         <Preference
             android:key="cloyuri_status_bar_icons"
             android:title="@string/cloyuri_status_icons"
-            android:summary="@string/cloyuri_status_icons_summary"
             android:icon="@drawable/ic_cloyuri_status_bar"
             android:fragment="com.android.settings.display.CloyuriStatusBarIcons" />
 

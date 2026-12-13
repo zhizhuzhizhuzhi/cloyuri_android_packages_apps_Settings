@@ -4,14 +4,13 @@
     xmlns:settings="http://schemas.android.com/apk/res-auto"
     android:title="@string/cloyuri_status_icons">
 
-    <com.android.settingslib.widget.TopIntroPreference
-        android:key="cloyuri_status_icons_intro"
-        android:title="@string/cloyuri_status_icons_summary"
-        settings:searchable="false" />
-
     <PreferenceCategory
         android:key="cloyuri_status_icons_indicators"
         android:title="@string/cloyuri_status_icons_category_indicators">
+        <SwitchPreferenceCompat
+            android:key="mobile_roaming"
+            android:persistent="false"
+            android:title="@string/cloyuri_slot_mobile_roaming" />
         <ListPreference
             android:key="cloyuri_network_speed_mode"
             android:persistent="false"

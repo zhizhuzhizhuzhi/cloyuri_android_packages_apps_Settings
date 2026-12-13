@@ -1,0 +1,24 @@
+<resources>
+    <bool name="config_cloyuri_show_fan_control">false</bool>
+    <string name="cloyuri_fan_mode">Cooling fan</string>
+    <string name="cloyuri_fan_auto">Automatic</string>
+    <string name="cloyuri_fan_manual">Manual</string>
+    <string name="cloyuri_fan_off">Off</string>
+    <string name="cloyuri_fan_speed">Fan speed (×1,000 RPM)</string>
+    <string-array name="cloyuri_fan_mode_entries">
+        <item>@string/cloyuri_fan_auto</item>
+        <item>@string/cloyuri_fan_manual</item>
+        <item>@string/cloyuri_fan_off</item>
+    </string-array>
+    <string-array name="cloyuri_fan_mode_values" translatable="false">
+        <item>auto</item>
+        <item>manual</item>
+        <item>off</item>
+    </string-array>
+    <string name="cloyuri_fan_unavailable">Fan controller unavailable</string>
+    <string name="cloyuri_fan_write_failed">Unable to apply fan speed</string>
+    <string name="cloyuri_fan_sensor_failed">Temperature sensor unavailable; using maximum fan speed</string>
+    <string name="cloyuri_fan_pending">Waiting for fan feedback</string>
+    <string name="cloyuri_fan_status">Target: %1$d RPM · Actual: %2$d RPM</string>
+    <string name="cloyuri_fan_selected_speed">%1$d RPM</string>
+</resources>

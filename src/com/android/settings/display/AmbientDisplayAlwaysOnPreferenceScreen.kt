@@ -19,10 +19,13 @@ import android.app.settings.SettingsEnums
 import android.app.settings.SettingsEnums.ACTION_AMBIENT_DISPLAY_ALWAYS_ON
 import android.content.Context
 import android.hardware.display.AmbientDisplayConfiguration
+import android.os.Bundle
 import android.os.SystemProperties
 import android.os.UserHandle
 import android.os.UserManager
+import android.provider.Settings
 import androidx.fragment.app.Fragment
+import androidx.preference.ListPreference
 import com.android.internal.R.bool.config_dozeSupportsAodInactivityDetection
 import com.android.internal.R.bool.config_dozeSupportsAodWallpaper
 import com.android.settings.CatalystFragment
@@ -224,6 +227,29 @@ class AmbientDisplayAlwaysOnActivity :
     )
 
 class AmbientPreferenceFragment : CatalystFragment() {
+    override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
+        super.onCreatePreferences(savedInstanceState, rootKey)
+        val ctx = requireContext()
+        if (ctx.getSystemService(UserManager::class.java)!!
+                .hasUserRestriction(UserManager.DISALLOW_AMBIENT_DISPLAY)) return
+        val timeoutKey = "cloyuri_aod_timeout_ms"
+        val duration = ListPreference(ctx).apply {
+            key = timeoutKey
+            isPersistent = false
+            setTitle(R.string.cloyuri_aod_duration)
+            setEntries(R.array.cloyuri_aod_options)
+            entryValues = arrayOf("-1", "0", "10000", "30000", "60000")
+            val current = Settings.Secure.getInt(ctx.contentResolver, timeoutKey, -1).toString()
+            value = if (findIndexOfValue(current) >= 0) current else "-1"
+            summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
+            setOnPreferenceChangeListener { _, selected ->
+                Settings.Secure.putInt(ctx.contentResolver, timeoutKey, selected.toString().toInt())
+            }
+        }
+        preferenceScreen.addPreference(duration)
+        duration.dependency = AmbientDisplayMainSwitchPreference.KEY
+    }
+
     override fun getPreferenceScreenBindingKey(context: Context): String {
         return AmbientDisplayAlwaysOnPreferenceScreen.KEY
     }

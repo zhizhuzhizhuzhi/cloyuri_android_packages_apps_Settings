@@ -1,0 +1,13 @@
+<resources>
+    <string name="charging_bypass_title">旁路充电</string>
+    <string name="charging_bypass_summary">接入电源时暂停给电池充电。拔线、重启或电量降至 20% 时自动关闭。</string>
+    <string name="charging_limit_title">充电上限</string>
+    <string name="charging_limit_summary">达到所选电量时暂停充电，下降 5 个百分点后恢复。</string>
+    <string name="charging_validation_required">等待设备验证</string>
+    <string name="charging_write_failed">无法应用充电控制</string>
+    <string name="charging_unavailable">充电控制服务不可用</string>
+    <string name="charging_connect_wired">连接有线充电器后可使用旁路充电</string>
+    <string name="charging_bypass_requested">已请求暂停充电，旁路供电效果待电池电流验证</string>
+    <string name="charging_limit_requested">已达到充电上限，已请求暂停充电</string>
+    <string name="charging_limit_none">不限制</string>
+</resources>

@@ -77,6 +77,19 @@
             settings:controller="com.android.settings.display.BatteryPercentagePreferenceController" />
     </com.android.settingslib.widget.UntitledPreferenceCategory>
 
+    <SwitchPreferenceCompat
+        android:key="charging_bypass"
+        android:title="@string/charging_bypass_title"
+        android:persistent="false"
+        settings:controller="com.android.settings.fuelgauge.ChargingProtectionController" />
+    <ListPreference
+        android:key="charging_limit"
+        android:title="@string/charging_limit_title"
+        android:entries="@array/charging_limit_entries"
+        android:entryValues="@array/charging_limit_values"
+        android:persistent="false"
+        settings:controller="com.android.settings.fuelgauge.ChargingProtectionController" />
+
     <com.android.settingslib.widget.FooterPreference
         android:key="power_usage_footer"
         android:title="@string/battery_footer_summary"

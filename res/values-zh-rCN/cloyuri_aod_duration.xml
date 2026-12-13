@@ -1,0 +1,10 @@
+<resources>
+    <string name="cloyuri_aod_duration">息屏显示时长</string>
+    <string-array name="cloyuri_aod_options">
+        <item>设备默认</item>
+        <item>常亮</item>
+        <item>倒计时 10 秒</item>
+        <item>倒计时 30 秒</item>
+        <item>倒计时 1 分钟</item>
+    </string-array>
+</resources>

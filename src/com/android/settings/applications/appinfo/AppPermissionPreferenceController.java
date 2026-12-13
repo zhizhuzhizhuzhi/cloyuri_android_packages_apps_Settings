@@ -131,6 +131,23 @@ public class AppPermissionPreferenceController extends AppInfoPreferenceControll
 
     private void startManagePermissionsActivity() {
         // start new activity to manage app permissions
+        // Keep auto-revoke sessions and cross-profile requests with PermissionController.
+        Activity host = mParent.getActivity();
+        if (host != null && host.getIntent() != null
+                && !Intent.ACTION_AUTO_REVOKE_PERMISSIONS.equals(host.getIntent().getAction())
+                && !host.getIntent().hasExtra(Intent.ACTION_AUTO_REVOKE_PERMISSIONS)
+                && android.os.UserHandle.getUserId(mParent.getAppEntry().info.uid)
+                        == android.os.UserHandle.myUserId()) {
+            android.os.Bundle args = new android.os.Bundle();
+            args.putString(Intent.EXTRA_PACKAGE_NAME, mParent.getAppEntry().info.packageName);
+            new com.android.settings.core.SubSettingLauncher(host)
+                    .setDestination(com.android.settings.security.CloyuriPerAppSecurityFragment.class.getName())
+                    .setArguments(args)
+                    .setTitleRes(R.string.cloyuri_sec_by_app_title)
+                    .setSourceMetricsCategory(android.app.settings.SettingsEnums.SECURITY)
+                    .launch();
+            return;
+        }
         final Intent permIntent = new Intent(Intent.ACTION_MANAGE_APP_PERMISSIONS);
         permIntent.setPackage(mPackageManager.getPermissionControllerPackageName());
         permIntent.putExtra(Intent.EXTRA_PACKAGE_NAME, mParent.getAppEntry().info.packageName);

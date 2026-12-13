@@ -10,11 +10,11 @@
     <string name="cloyuri_refresh_keywords">refresh, rate, smooth, peak, 60hz, 90hz, 120hz, 144hz, 165hz</string>
 
     <string name="cloyuri_status_icons">Status bar icons</string>
-    <string name="cloyuri_status_icons_summary">Control visibility of status bar icons</string>
     <string name="cloyuri_status_icons_category_indicators">Indicators</string>
     <string name="cloyuri_status_icons_category_icons">System icons</string>
     <string name="cloyuri_slot_wifi">Wi-Fi</string>
     <string name="cloyuri_slot_mobile">Mobile signal</string>
+    <string name="cloyuri_slot_mobile_roaming">Roaming indicator</string>
     <string name="cloyuri_slot_bluetooth">Bluetooth</string>
     <string name="cloyuri_slot_airplane">Airplane mode</string>
     <string name="cloyuri_slot_hotspot">Hotspot</string>

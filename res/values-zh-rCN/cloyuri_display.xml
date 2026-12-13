@@ -10,11 +10,11 @@
     <string name="cloyuri_refresh_keywords">屏幕刷新率、流畅度、60 Hz、90 Hz、120 Hz、144 Hz、165 Hz</string>
 
     <string name="cloyuri_status_icons">状态栏图标</string>
-    <string name="cloyuri_status_icons_summary">控制在状态栏显示的图标</string>
     <string name="cloyuri_status_icons_category_indicators">状态指示</string>
     <string name="cloyuri_status_icons_category_icons">系统图标</string>
     <string name="cloyuri_slot_wifi">Wi-Fi</string>
     <string name="cloyuri_slot_mobile">移动信号</string>
+    <string name="cloyuri_slot_mobile_roaming">漫游</string>
     <string name="cloyuri_slot_bluetooth">蓝牙</string>
     <string name="cloyuri_slot_airplane">飞行模式</string>
     <string name="cloyuri_slot_hotspot">个人热点</string>

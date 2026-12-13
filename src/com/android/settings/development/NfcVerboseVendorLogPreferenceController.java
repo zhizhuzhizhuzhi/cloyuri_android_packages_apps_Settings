@@ -69,9 +69,8 @@ public class NfcVerboseVendorLogPreferenceController
     @Override
     public void updateState(Preference preference) {
         try {
-            final String currentValue = SystemProperties.get(NFC_VERBOSE_VENDOR_LOG_PROPERTY);
-            ((TwoStatePreference) mPreference)
-                    .setChecked(currentValue.equals(VERBOSE_VENDOR_LOG_ENABLED));
+            ((TwoStatePreference) mPreference).setChecked(
+                    SystemProperties.getBoolean(NFC_VERBOSE_VENDOR_LOG_PROPERTY, false));
         } catch (RuntimeException e) {
             Log.e(TAG, "Fail to get nfc system property: " + e.getMessage());
         }
@@ -93,8 +92,7 @@ public class NfcVerboseVendorLogPreferenceController
      */
     public boolean isDefaultValue() {
         try {
-            final String currentValue = SystemProperties.get(NFC_VERBOSE_VENDOR_LOG_PROPERTY);
-            return !currentValue.equals(VERBOSE_VENDOR_LOG_ENABLED);
+            return !SystemProperties.getBoolean(NFC_VERBOSE_VENDOR_LOG_PROPERTY, false);
         } catch (RuntimeException e) {
             Log.e(TAG, "Fail to get nfc system property: " + e.getMessage());
         }
@@ -109,9 +107,7 @@ public class NfcVerboseVendorLogPreferenceController
             return;
         }
         try {
-            final String currentValue = SystemProperties
-                    .get(NFC_VERBOSE_VENDOR_LOG_PROPERTY, VERBOSE_VENDOR_LOG_DISABLED);
-            if (currentValue.equals(VERBOSE_VENDOR_LOG_DISABLED)) {
+            if (!SystemProperties.getBoolean(NFC_VERBOSE_VENDOR_LOG_PROPERTY, false)) {
                 SystemProperties.set(NFC_VERBOSE_VENDOR_LOG_PROPERTY, VERBOSE_VENDOR_LOG_ENABLED);
             } else {
                 SystemProperties.set(NFC_VERBOSE_VENDOR_LOG_PROPERTY, VERBOSE_VENDOR_LOG_DISABLED);

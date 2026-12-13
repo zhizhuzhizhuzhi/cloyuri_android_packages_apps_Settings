@@ -1,0 +1,10 @@
+<resources>
+    <string name="cloyuri_aod_duration">Always-on display duration</string>
+    <string-array name="cloyuri_aod_options">
+        <item>Device default</item>
+        <item>Always on</item>
+        <item>Turn off after 10 seconds</item>
+        <item>Turn off after 30 seconds</item>
+        <item>Turn off after 1 minute</item>
+    </string-array>
+</resources>

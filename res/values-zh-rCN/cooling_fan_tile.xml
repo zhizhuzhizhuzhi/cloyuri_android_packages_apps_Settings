@@ -1,0 +1,3 @@
+<resources>
+    <string name="cooling_fan_tile_status">%1$s · %2$d 转/分钟</string>
+</resources>

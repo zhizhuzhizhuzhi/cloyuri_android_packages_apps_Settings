@@ -60,6 +60,8 @@ public class UdfpsEnrollDrawable extends Drawable {
     private final Paint mBlueFill;
     @NonNull
     private final ShapeDrawable mFingerprintDrawable;
+    private final RectF mVisualBackground = new RectF();
+    private final float mVisualBackgroundInset;
 
     private int mAlpha;
     private boolean mSkipDraw = false;
@@ -89,6 +91,9 @@ public class UdfpsEnrollDrawable extends Drawable {
 
     UdfpsEnrollDrawable(@NonNull Context context, @Nullable AttributeSet attrs) {
         mFingerprintDrawable = defaultFactory(context);
+        int backgroundScale = context.getResources().getInteger(
+                com.android.internal.R.integer.config_cloyuriUdfpsBackgroundScalePercent);
+        mVisualBackgroundInset = (100 - backgroundScale) / 200f;
 
         loadResources(context, attrs);
         mSensorOutlinePaint = new Paint(0 /* flags */);
@@ -127,6 +132,13 @@ public class UdfpsEnrollDrawable extends Drawable {
             public void onAnimationRepeat(Animator animation) {
             }
         };
+    }
+
+    private RectF getVisualBackgroundBounds(RectF sensorBounds) {
+        mVisualBackground.set(sensorBounds);
+        mVisualBackground.inset(sensorBounds.width() * mVisualBackgroundInset,
+                sensorBounds.height() * mVisualBackgroundInset);
+        return mVisualBackground;
     }
 
     /** The [sensorRect] coordinates for the sensor area. */
@@ -226,14 +238,14 @@ public class UdfpsEnrollDrawable extends Drawable {
             if (mSensorRect != null) {
                 canvas.scale(mCurrentScale, mCurrentScale,
                         mSensorRect.centerX(), mSensorRect.centerY());
-                canvas.drawOval(mSensorRect, mBlueFill);
+                canvas.drawOval(getVisualBackgroundBounds(mSensorRect), mBlueFill);
             }
 
             mMovingTargetFpIcon.draw(canvas);
             canvas.restore();
         } else {
             if (mSensorRect != null) {
-                canvas.drawOval(mSensorRect, mSensorOutlinePaint);
+                canvas.drawOval(getVisualBackgroundBounds(mSensorRect), mSensorOutlinePaint);
             }
             mFingerprintDrawable.draw(canvas);
             mFingerprintDrawable.setAlpha(getAlpha());

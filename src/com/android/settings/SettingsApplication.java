@@ -89,6 +89,7 @@ public class SettingsApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        com.android.settings.display.CoolingFanTileService.updateComponentAvailability(this);
 
         // Force all loadLabel() calls to sanitize package labels
         PackageItemInfo.forceSafeLabels();

@@ -1,0 +1,21 @@
+<resources>
+    <string name="charging_bypass_title">Bypass charging</string>
+    <string name="charging_bypass_summary">Pause battery charging while plugged in. Turns off when unplugged, after restarting, or at 20% battery.</string>
+    <string name="charging_limit_title">Charging limit</string>
+    <string name="charging_limit_summary">Pause charging at the selected level and resume 5 percentage points below it.</string>
+    <string name="charging_validation_required">Device verification pending</string>
+    <string name="charging_write_failed">Unable to apply charging control</string>
+    <string name="charging_unavailable">Charging controller unavailable</string>
+    <string name="charging_connect_wired">Connect a wired charger to use bypass charging</string>
+    <string name="charging_bypass_requested">Charging pause requested; check battery current to verify bypass operation</string>
+    <string name="charging_limit_requested">Charging limit reached; pause requested</string>
+    <string name="charging_limit_none">No limit</string>
+    <bool name="config_show_charging_protection">false</bool>
+    <string-array name="charging_limit_entries">
+        <item>80%</item><item>85%</item><item>90%</item><item>95%</item>
+        <item>@string/charging_limit_none</item>
+    </string-array>
+    <string-array name="charging_limit_values" translatable="false">
+        <item>80</item><item>85</item><item>90</item><item>95</item><item>100</item>
+    </string-array>
+</resources>

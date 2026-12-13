@@ -93,4 +93,10 @@
         android:title="@string/cloyuri_three_finger_screenshot_title"
         android:summary="@string/cloyuri_three_finger_screenshot_summary"
         settings:controller="com.android.settings.gestures.ThreeFingerScreenshotPreferenceController" />
+    <SwitchPreferenceCompat
+        android:key="pocket_judge"
+        android:title="@string/honor_pocket_title"
+        android:summary="@string/honor_pocket_summary"
+        android:persistent="false"
+        settings:controller="com.android.settings.gestures.PocketJudgePreferenceController" />
 </PreferenceScreen>

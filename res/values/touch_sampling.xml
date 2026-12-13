@@ -1,0 +1,14 @@
+<resources>
+    <bool name="config_show_touch_sampling_rate">false</bool>
+    <string name="touch_sampling_title">Touch sampling rate</string>
+    <string name="touch_sampling_auto">Automatic</string>
+    <string name="touch_sampling_hz">%1$d Hz</string>
+    <string name="touch_sampling_auto_summary">Use the device’s automatic touch sampling policy</string>
+    <string name="touch_sampling_active_summary">Touch scan mode: %1$d Hz</string>
+    <string name="touch_sampling_pending">Applying touch sampling mode…</string>
+    <string name="touch_sampling_unavailable">Touch sampling control unavailable</string>
+    <string name="touch_sampling_failed">Unable to save the touch sampling mode</string>
+    <string name="touch_sampling_unsupported">Saved rate is unavailable; using automatic control</string>
+    <string name="touch_sampling_suspended">Screen off; the selected mode will resume when the screen turns on</string>
+    <string name="touch_sampling_high">High (240 Hz)</string>
+</resources>

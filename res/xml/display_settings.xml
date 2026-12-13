@@ -116,6 +116,13 @@
             android:persistent="false"
             android:title="@string/accessibility_text_reading_options_title"
             settings:controller="com.android.settings.accessibility.TextReadingFragmentForDisplaySettingsController"/>
+
+        <SwitchPreferenceCompat
+            android:key="cloyuri_global_blur"
+            android:persistent="false"
+            android:title="@string/cloyuri_global_blur_title"
+            android:summary="@string/cloyuri_global_blur_summary"
+            settings:controller="com.android.settings.display.CloyuriGlobalBlurPreferenceController"/>
     </PreferenceCategory>
 
     <PreferenceCategory
@@ -191,6 +198,26 @@
             android:fragment="com.android.settings.display.CloyuriRefreshRateSettings"
             settings:keywords="@string/cloyuri_refresh_keywords"
             settings:controller="com.android.settings.display.CloyuriRefreshRateController" />
+
+        <ListPreference
+            android:key="touch_sampling_rate"
+            android:title="@string/touch_sampling_title"
+            android:persistent="false"
+            settings:controller="com.android.settings.display.TouchSamplingRateController"/>
+
+        <ListPreference
+            android:key="honor_fan_mode"
+            android:title="@string/cloyuri_fan_mode"
+            android:entries="@array/cloyuri_fan_mode_entries"
+            android:entryValues="@array/cloyuri_fan_mode_values"
+            android:persistent="false"
+            settings:controller="com.android.settings.display.HonorFanController"/>
+
+        <com.android.settings.widget.SeekBarPreference
+            android:key="honor_fan_manual_speed"
+            android:title="@string/cloyuri_fan_speed"
+            android:persistent="false"
+            settings:controller="com.android.settings.display.HonorFanController$SpeedController"/>
 
         <SwitchPreferenceCompat
             android:key="cloyuri_status_bar_double_tap_sleep"

@@ -42,7 +42,8 @@ class PickupGestureApiScreen :
     init {
         flag { Flags.catalystMigration26q2() }
         preconditions(R.string.pickup_gesture_screen_preconditions) {
-            if (AmbientDisplayConfiguration(context).dozePickupSensorAvailable()) {
+            if (PickupGesturePreferenceController.usesTiltSensor(context) ||
+                AmbientDisplayConfiguration(context).dozePickupSensorAvailable()) {
                 Allowed
             } else {
                 HardwareUnsupported(R.string.pickup_gesture_screen_hardware_unsupported)
@@ -56,7 +57,11 @@ class PickupGestureApiScreen :
             sensitivityLevel(SensitivityLevel.NO_SENSITIVITY)
             get {
                 execute {
-                    AmbientDisplayConfiguration(context).pickupGestureEnabled(UserHandle.myUserId())
+                    if (PickupGesturePreferenceController.usesTiltSensor(context)) {
+                        Secure.getInt(context.contentResolver, Secure.DOZE_PICK_UP_GESTURE, OFF) == ON
+                    } else {
+                        AmbientDisplayConfiguration(context).pickupGestureEnabled(UserHandle.myUserId())
+                    }
                 }
             }
             set {

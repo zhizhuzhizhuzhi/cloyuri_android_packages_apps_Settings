@@ -60,6 +60,7 @@ public class PickupGesturePreferenceController extends GesturePreferenceControll
 
     @Override
     public int getAvailabilityStatus() {
+        if (usesTiltSensor(mContext)) return AVAILABLE;
         // No hardware support for Pickup Gesture
         if (!getAmbientConfig().dozePickupSensorAvailable()) {
             return UNSUPPORTED_ON_DEVICE;
@@ -85,6 +86,9 @@ public class PickupGesturePreferenceController extends GesturePreferenceControll
 
     @Override
     public boolean isChecked() {
+        if (usesTiltSensor(mContext)) {
+            return Settings.Secure.getInt(mContext.getContentResolver(), SECURE_KEY, OFF) == ON;
+        }
         return getAmbientConfig().pickupGestureEnabled(mUserId);
     }
 
@@ -97,6 +101,15 @@ public class PickupGesturePreferenceController extends GesturePreferenceControll
     public boolean setChecked(boolean isChecked) {
         return Settings.Secure.putInt(mContext.getContentResolver(), SECURE_KEY,
                 isChecked ? ON : OFF);
+    }
+
+    static boolean usesTiltSensor(Context context) {
+        if (!android.os.SystemProperties.getBoolean("ro.cloyuri.compat.tilt_pickup", false)) return false;
+        android.hardware.SensorManager sensors =
+                context.getSystemService(android.hardware.SensorManager.class);
+        return sensors != null && sensors.getDefaultSensor(
+                android.hardware.Sensor.TYPE_PICK_UP_GESTURE) == null
+                && sensors.getDefaultSensor(android.hardware.Sensor.TYPE_TILT_DETECTOR, true) != null;
     }
 
     private AmbientDisplayConfiguration getAmbientConfig() {

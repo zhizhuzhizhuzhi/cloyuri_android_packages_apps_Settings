@@ -45,6 +45,10 @@ import kotlin.math.sin
  * various stages of enrollment
  */
 class UdfpsEnrollIconV2 internal constructor(context: Context, attrs: AttributeSet?) : Drawable() {
+  private val visualBackground = RectF()
+  private val visualBackgroundInset = (100 - context.resources.getInteger(
+    com.android.internal.R.integer.config_cloyuriUdfpsBackgroundScalePercent
+  )) / 200f
   private var targetAnimatorSet: AnimatorSet? = null
   private val movingTargetFpIcon: Drawable
   private val fingerprintDrawable: ShapeDrawable
@@ -162,7 +166,12 @@ class UdfpsEnrollIconV2 internal constructor(context: Context, attrs: AttributeS
     val currLocation = getCurrLocation()
     canvas.scale(currentScale, currentScale, currLocation.centerX(), currLocation.centerY())
 
-    canvas.drawOval(currLocation, sensorOutlinePaint)
+    visualBackground.set(currLocation)
+    visualBackground.inset(
+      currLocation.width() * visualBackgroundInset,
+      currLocation.height() * visualBackgroundInset,
+    )
+    canvas.drawOval(visualBackground, sensorOutlinePaint)
     fingerprintDrawable.bounds = currLocation.toRect()
     fingerprintDrawable.draw(canvas)
   }

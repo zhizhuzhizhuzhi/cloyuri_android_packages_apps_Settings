@@ -47,6 +47,15 @@ class QSTileLongPressGatewayActivity : AppCompatActivity() {
         // Add more tiles here to launch specific activities. Otherwise, we will launch the
         // Developer Options page by default for tiles in the same package.
         when (tileComponent?.className) {
+            "com.android.settings.display.CoolingFanTileService" -> {
+                startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                    putExtra(":settings:fragment_args_key", "honor_fan_mode")
+                })
+                finish()
+                return
+            }
+
             SatelliteTileService::class.java.name -> {
                 // If component is SatelliteTileService, launch the landing page.
                 val intent = SatelliteUtils.resolveSatelliteSettingsIntent(this)

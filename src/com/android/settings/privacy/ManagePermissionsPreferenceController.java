@@ -17,7 +17,6 @@
 package com.android.settings.privacy;
 
 import android.content.Context;
-import android.content.Intent;
 
 import androidx.annotation.NonNull;
 import androidx.preference.Preference;
@@ -41,8 +40,8 @@ public class ManagePermissionsPreferenceController extends BasePreferenceControl
 
         Preference pref = screen.findPreference(getPreferenceKey());
         if (pref != null) {
-            pref.setIntent(new Intent(Intent.ACTION_MANAGE_PERMISSIONS)
-                    .setPackage(mContext.getPackageManager().getPermissionControllerPackageName()));
+            pref.setIntent(null);
+            pref.setFragment(com.android.settings.security.CloyuriSecurityCenter.class.getName());
         }
     }
 

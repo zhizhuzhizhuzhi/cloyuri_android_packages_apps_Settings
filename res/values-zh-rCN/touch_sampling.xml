@@ -1,0 +1,13 @@
+<resources>
+    <string name="touch_sampling_title">触控采样率</string>
+    <string name="touch_sampling_auto">自动</string>
+    <string name="touch_sampling_hz">%1$d Hz</string>
+    <string name="touch_sampling_auto_summary">使用设备原厂的自动采样策略</string>
+    <string name="touch_sampling_active_summary">触控扫描模式：%1$d Hz</string>
+    <string name="touch_sampling_pending">正在切换触控采样率…</string>
+    <string name="touch_sampling_unavailable">触控采样率控制不可用</string>
+    <string name="touch_sampling_failed">无法保存触控采样率</string>
+    <string name="touch_sampling_unsupported">已保存的档位不可用，已恢复自动控制</string>
+    <string name="touch_sampling_suspended">屏幕关闭，亮屏后恢复所选档位</string>
+    <string name="touch_sampling_high">高采样率（240 Hz）</string>
+</resources>

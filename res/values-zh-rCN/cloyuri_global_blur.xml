@@ -1,0 +1,4 @@
+<resources>
+    <string name="cloyuri_global_blur_title">全局模糊</string>
+    <string name="cloyuri_global_blur_summary">开启系统全局背景模糊效果</string>
+</resources>

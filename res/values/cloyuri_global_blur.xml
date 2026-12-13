@@ -1,0 +1,4 @@
+<resources>
+    <string name="cloyuri_global_blur_title">Global blur</string>
+    <string name="cloyuri_global_blur_summary">Enable system-wide background blur effects</string>
+</resources>
