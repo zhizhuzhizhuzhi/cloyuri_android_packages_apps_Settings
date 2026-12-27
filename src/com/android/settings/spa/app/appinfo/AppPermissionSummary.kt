@@ -80,7 +80,8 @@ class AppPermissionSummaryRepository(
 
     private fun noPermissionRequestedState() = AppPermissionSummaryState(
         summary = context.getString(R.string.runtime_permissions_summary_no_permissions_requested),
-        enabled = false,
+        // AppOps still manages operations without a corresponding runtime permission.
+        enabled = app.userHandle == android.os.Process.myUserHandle(),
     )
 
     private fun getDisplayLabels(

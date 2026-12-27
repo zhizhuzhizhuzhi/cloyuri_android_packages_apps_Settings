@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_power_torch_title">Hold power for flashlight</string>
+    <string name="cloyuri_power_torch_summary">When the screen is off or locked, hold the power button to turn the flashlight on or off.</string>
+    <string name="cloyuri_hide_hint_title">Hide gesture bar</string>
+    <string name="cloyuri_hide_hint_summary">Hide the bottom bar and keep swipe gestures available.</string>
+</resources>

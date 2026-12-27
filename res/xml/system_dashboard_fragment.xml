@@ -194,13 +194,6 @@
             android:summary="@string/cloyuri_tasks_summary"
             android:icon="@drawable/ic_settings_memory"
             android:fragment="com.android.settings.applications.CloyuriTaskManager" />
-
-        <Preference
-            android:key="cloyuri_pif"
-            android:title="@string/cloyuri_pif_title"
-            android:summary="@string/cloyuri_pif_summary"
-            android:icon="@drawable/ic_cloyuri_integrity"
-            android:fragment="com.android.settings.security.CloyuriPifSettings" />
     </com.android.settingslib.widget.UntitledPreferenceCategory>
 
 </PreferenceScreen>

@@ -168,8 +168,17 @@ public class UsbDetailsFunctionsController extends UsbDetailsController
             requireNonNull(mProfilesContainer).setEnabled(true);
         }
         RestrictedSelectorWithWidgetPreference pref;
-        for (long option : FUNCTIONS_MAP.keySet()) {
-            int title = FUNCTIONS_MAP.get(option);
+        // Do not add these entries to UsbDefaultFragment or developer defaults.
+        final Map<Long, Integer> options = new LinkedHashMap<>(FUNCTIONS_MAP);
+        if (mUsbBackend.supportsSessionPeripherals()) {
+            options.remove(UsbManager.FUNCTION_NONE);
+            options.put(UsbManager.FUNCTION_HID_MOUSE, R.string.usb_hid_mouse);
+            options.put(UsbManager.FUNCTION_HID_KEYBOARD, R.string.usb_hid_keyboard);
+            options.put(UsbManager.FUNCTION_MASS_STORAGE, R.string.usb_mass_storage);
+            options.put(UsbManager.FUNCTION_NONE, R.string.usb_use_charging_only);
+        }
+        for (long option : options.keySet()) {
+            int title = options.get(option);
             pref = getProfilePreference(UsbBackend.usbFunctionsToString(option), title);
             checkUserRestrictions(option, pref);
             // Only show supported options
@@ -218,6 +227,15 @@ public class UsbDetailsFunctionsController extends UsbDetailsController
 
     private void handleRadioButtonClicked(
             SelectorWithWidgetPreference preference, long function, long previousFunction) {
+        if (UsbManager.isSessionPeripheral(function)) {
+            if (mFragment.isResumed() && mUsbBackend.areFunctionsSupported(function)
+                    && mUsbBackend.getDataRole() == DATA_ROLE_DEVICE) {
+                mFragment.startActivity(new android.content.Intent(
+                        mContext, UsbPeripheralActivity.class)
+                        .putExtra(UsbPeripheralActivity.EXTRA_FUNCTION, function));
+            }
+            return;
+        }
         mPreviousFunction = previousFunction;
 
         // Update the UI in advance to make it looks smooth

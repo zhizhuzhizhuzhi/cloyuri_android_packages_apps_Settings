@@ -10,5 +10,8 @@
     <string name="touch_sampling_failed">Unable to save the touch sampling mode</string>
     <string name="touch_sampling_unsupported">Saved rate is unavailable; using automatic control</string>
     <string name="touch_sampling_suspended">Screen off; the selected mode will resume when the screen turns on</string>
-    <string name="touch_sampling_high">High (240 Hz)</string>
+    <string name="touch_sampling_high">High sampling rate</string>
+    <string name="config_touch_sampling_control_property" translatable="false"></string>
+    <string name="config_touch_sampling_status_prefix" translatable="false"></string>
+    <string name="config_touch_sampling_service" translatable="false"></string>
 </resources>

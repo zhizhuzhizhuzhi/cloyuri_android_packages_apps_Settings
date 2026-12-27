@@ -973,9 +973,12 @@
     <string name="external_display_topology_a11y_display_moved_down" msgid="6028544722984648702">"显示屏：“%1$s”已向下移动"</string>
     <string name="external_display_topology_a11y_display_moved_left" msgid="5308110789317472437">"显示屏：“%1$s”已向左移动"</string>
     <string name="external_display_topology_a11y_display_moved_right" msgid="3802527156765844475">"显示屏：“%1$s”已向右移动"</string>
-    <string name="wifi_display_settings_title" msgid="2622548133505158832">"Google Cast"</string>
-    <string name="keywords_wifi_display_settings" msgid="5753883229564422679">"镜像"</string>
-    <string name="wifi_display_enable_menu_item" msgid="7391841780777318134">"开启无线显示"</string>
+    <string name="wifi_display_settings_title">投屏</string>
+    <string name="keywords_wifi_display_settings">投屏, 无线显示, 投放, 屏幕镜像, Miracast, Google Cast</string>
+    <string name="wifi_display_enable_menu_item">无线投屏（Miracast）</string>
+    <string name="wifi_display_enable_hint">开启后可搜索附近支持 Miracast 的电视和显示器。</string>
+    <string name="wifi_display_wifi_required">Wi-Fi 直连暂不可用，请检查 Wi-Fi 是否已开启。</string>
+    <string name="wifi_display_searching_hint">正在搜索设备… 请在电视上打开无线显示或 Miracast 接收界面。</string>
     <string name="wifi_display_no_devices_found" msgid="7904877793677102805">"未在附近找到设备。"</string>
     <string name="wifi_display_status_connecting" msgid="530880182560077334">"正在连接"</string>
     <string name="wifi_display_status_connected" msgid="2189925211258519539">"已连接"</string>
@@ -3682,7 +3685,7 @@
     <string name="keywords_display_night_display" msgid="4711054330804250058">"屏幕变暗, 调暗屏幕, 夜间, 色调, night shift, 夜视模式, 亮度, 屏幕颜色, 颜色, 色彩"</string>
     <string name="keywords_display_wallpaper" msgid="8478137541939526564">"背景, 墙纸, 个性化, 自定义, 显示, 显示屏"</string>
     <string name="keywords_display_font_size" msgid="3593317215149813183">"字体大小"</string>
-    <string name="keywords_display_cast_screen" msgid="2572331770299149370">"投影, 投放, 屏幕镜像, 屏幕共享, 镜像, 共享屏幕, 屏幕投放"</string>
+    <string name="keywords_display_cast_screen">投屏, 无线投屏, 无线显示, 投影, 投放, 屏幕镜像, 屏幕共享, 镜像, 共享屏幕, 屏幕投放, Miracast, Google Cast</string>
     <string name="keywords_display_hdr_brightness" msgid="2553194332263860092">"hdr, 亮度, 高动态范围, 增亮, 更亮, brightness, high dynamic range, brighten, brighter"</string>
     <string name="keywords_storage" msgid="3004667910133021783">"空间, 磁盘, 硬盘, 设备, 使用量, 使用情况"</string>
     <string name="keywords_battery" msgid="7040323668283600530">"耗电量, 充电"</string>

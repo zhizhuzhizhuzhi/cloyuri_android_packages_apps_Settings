@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usb_hid_mouse">USB 鼠标</string>
+    <string name="usb_hid_keyboard">USB 键盘</string>
+    <string name="usb_mass_storage">U 盘</string>
+    <string name="usb_peripheral_title">USB 外设</string>
+    <string name="usb_hid_sub">电脑仅接收你在本页的点击和滑动。退出页面或锁屏会断开连接。</string>
+    <string name="usb_disk_sub">电脑可读写独立的 256 MiB U 盘。盘内文件下次连接时仍会保留。退出、锁屏或拔线前，请先在电脑上弹出 U 盘。</string>
+    <string name="usb_peripheral_connect">连接</string>
+    <string name="usb_peripheral_stop">断开连接</string>
+    <string name="usb_peripheral_ready">已连接</string>
+    <string name="usb_peripheral_wait">正在等待电脑响应…</string>
+    <string name="usb_peripheral_error">无法连接，请检查数据线和 USB 设置。</string>
+    <string name="usb_mouse_pad">滑动移动指针  ·  轻点单击</string>
+    <string name="usb_mouse_left">左键</string>
+    <string name="usb_mouse_right">右键</string>
+    <string name="usb_key_space">空格</string>
+    <string name="usb_key_enter">回车</string>
+    <string name="usb_key_backspace">删除</string>
+    <string name="usb_key_shift">上档</string>
+    <string name="usb_disk_warn">断开连接前，请先在电脑上弹出 U 盘。</string>
+    <string name="usb_kbd_layout">美式键位 · 输入语言由电脑决定</string>
+    <string name="usb_mouse_up">向上滚动</string>
+    <string name="usb_mouse_down">向下滚动</string>
+</resources>

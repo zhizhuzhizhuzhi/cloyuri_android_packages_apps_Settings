@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_qs_layout">快速设置布局</string>
+    <string name="cloyuri_qs_standard">系统默认</string>
+    <string name="cloyuri_qs_continuous">纵向滚动</string>
+</resources>

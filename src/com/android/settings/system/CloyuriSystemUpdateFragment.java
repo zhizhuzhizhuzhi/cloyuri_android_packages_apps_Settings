@@ -6,9 +6,8 @@ package com.android.settings.system;
 
 import android.app.AlertDialog;
 import android.app.settings.SettingsEnums;
-import android.content.ContentResolver;
 import android.content.Context;
-import android.database.Cursor;
+import android.content.SharedPreferences;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -20,15 +19,15 @@ import android.os.SystemProperties;
 import android.os.SystemUpdateManager;
 import android.os.UpdateEngine;
 import android.os.UpdateEngineCallback;
-import android.provider.OpenableColumns;
-import android.system.ErrnoException;
-import android.system.Os;
+import android.os.UserHandle;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.text.format.Formatter;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 import android.widget.TextView;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -38,37 +37,24 @@ import androidx.annotation.Nullable;
 
 import com.android.settings.R;
 import com.android.settings.core.InstrumentedFragment;
+import com.android.settings.system.CloyuriOtaSession.Phase;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
-import java.io.BufferedOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.InputStream;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.atomic.AtomicBoolean;
 
-/**
- * AOSPA ParanoidHub-style local-only System Update page for CloyuriOS.
- */
+/** Local and online A/B updates. Each installation and reboot is user initiated. */
 public class CloyuriSystemUpdateFragment extends InstrumentedFragment {
     private static final int ERROR_CODE_USER_CANCELED = 48;
     private static final String TAG = "CloyuriSystemUpdate";
 
-    private static final File OTA_STAGING_DIR = new File("/data/ota_package");
-    private static final File OTA_STAGED_ZIP = new File(OTA_STAGING_DIR, "cloyuri_ota_package.zip");
-
-    private static final ExecutorService sExecutor = Executors.newSingleThreadExecutor();
-    private static final AtomicBoolean sTransferCancelled = new AtomicBoolean(false);
-
-    private enum LocalPhase {
-        NONE,
-        STAGING,
-        LOCAL_READY
-    }
-
+    private final CloyuriOtaSession mSession = CloyuriOtaSession.INSTANCE;
+    private final boolean mOwner = UserHandle.myUserId() == UserHandle.USER_SYSTEM;
+    private boolean mHasEngineStatus;
+    @Nullable private Uri mPendingUri;
+    @Nullable private AlertDialog mServerDialog;
+    private MaterialButton mBtnCheck;
+    private MaterialButton mBtnSource;
     private final Handler mMainHandler = new Handler(Looper.getMainLooper());
     private UpdateEngine mUpdateEngine;
     private boolean mBound = false;
@@ -76,12 +62,7 @@ public class CloyuriSystemUpdateFragment extends InstrumentedFragment {
     private int mEngineStatus = UpdateEngine.UpdateStatusConstants.IDLE;
     private float mEngineProgress = 0f;
 
-    private LocalPhase mLocalPhase = LocalPhase.NONE;
-    private int mTransferPercent = 0;
-    @Nullable private CloyuriOtaPackageParser.ParsedPackage mReadyPackage = null;
-    @Nullable private String mErrorMessage = null;
-    @Nullable private String mActiveTargetVersion = null;
-    @Nullable private String mActiveTargetMeta = null;
+    @Nullable private String mErrorMessage;
 
     private TextView mHeaderOs;
     private TextView mHeaderBuild;
@@ -105,45 +86,43 @@ public class CloyuriSystemUpdateFragment extends InstrumentedFragment {
     private final UpdateEngineCallback mCallback = new UpdateEngineCallback() {
         @Override
         public void onStatusUpdate(int status, float percent) {
+            if (!isAdded() || !mBound) return;
+            boolean firstReport = !mHasEngineStatus;
+            mHasEngineStatus = true;
             mEngineStatus = status;
             mEngineProgress = percent;
             if (status != UpdateEngine.UpdateStatusConstants.IDLE) {
                 mErrorMessage = null;
-                mLocalPhase = LocalPhase.NONE;
-            }
-            if (status == UpdateEngine.UpdateStatusConstants.IDLE) {
+            } else {
                 mPaused = false;
             }
+            if (status == UpdateEngine.UpdateStatusConstants.UPDATED_NEED_REBOOT
+                    || (firstReport && status == UpdateEngine.UpdateStatusConstants.IDLE)) {
+                // Reconcile a session whose completion callback was missed while detached.
+                mSession.completed();
+            }
+            consumePendingUri();
             syncSystemUpdateManager(status);
             render();
         }
 
         @Override
         public void onPayloadApplicationComplete(int errorCode) {
+            if (!isAdded() || !mBound) return;
+            mHasEngineStatus = true;
+            mPaused = false;
+            mErrorMessage = null;
             if (errorCode == UpdateEngine.ErrorCodeConstants.SUCCESS) {
                 mEngineStatus = UpdateEngine.UpdateStatusConstants.UPDATED_NEED_REBOOT;
-                mErrorMessage = null;
-                mReadyPackage = null;
-                cleanupStagedZipQuietly();
-                syncSystemUpdateManager(UpdateEngine.UpdateStatusConstants.UPDATED_NEED_REBOOT);
-            } else if (errorCode == ERROR_CODE_USER_CANCELED) {
-                mEngineStatus = UpdateEngine.UpdateStatusConstants.IDLE;
-                mPaused = false;
-                mErrorMessage = null;
-                mReadyPackage = null;
-                cleanupStagedZipQuietly();
-                syncSystemUpdateManager(UpdateEngine.UpdateStatusConstants.IDLE);
             } else {
                 mEngineStatus = UpdateEngine.UpdateStatusConstants.IDLE;
-                mPaused = false;
-                mReadyPackage = null;
-                cleanupStagedZipQuietly();
-                mErrorMessage = getString(
-                        R.string.cloyuri_ota_status_error,
-                        errorCode,
-                        describeErrorCode(errorCode));
-                syncSystemUpdateManager(UpdateEngine.UpdateStatusConstants.IDLE);
+                if (errorCode != ERROR_CODE_USER_CANCELED) {
+                    mErrorMessage = getString(R.string.cloyuri_ota_status_error,
+                            errorCode, describeErrorCode(errorCode));
+                }
             }
+            mSession.completed();
+            syncSystemUpdateManager(mEngineStatus);
             render();
         }
     };
@@ -174,6 +153,15 @@ public class CloyuriSystemUpdateFragment extends InstrumentedFragment {
         mHeaderOs = root.findViewById(R.id.ota_header_os);
         mHeaderBuild = root.findViewById(R.id.ota_header_build);
         mBtnLocal = root.findViewById(R.id.ota_btn_local);
+        mBtnCheck = root.findViewById(R.id.ota_btn_check);
+        mBtnSource = root.findViewById(R.id.ota_btn_source);
+        mBtnSource.setOnClickListener(v -> editServer());
+        mBtnCheck.setOnClickListener(v -> {
+            if (canStart()) {
+                mErrorMessage = null;
+                mSession.check(server());
+            }
+        });
 
         mUpdateCard = root.findViewById(R.id.ota_update_card);
         mCardTitle = root.findViewById(R.id.ota_card_title);
@@ -191,7 +179,7 @@ public class CloyuriSystemUpdateFragment extends InstrumentedFragment {
         populateHeader();
 
         mBtnLocal.setOnClickListener(v -> {
-            if (!isBusy()) {
+            if (canStart()) {
                 mPickOtaLauncher.launch(
                         new String[]{"application/zip", "application/octet-stream", "*/*"});
             }
@@ -207,7 +195,7 @@ public class CloyuriSystemUpdateFragment extends InstrumentedFragment {
         if (getActivity() != null) {
             getActivity().setTitle(R.string.cloyuri_ota_title);
         }
-        bindUpdateEngine();
+        if (mOwner) bindUpdateEngine();
         render();
     }
 
@@ -244,6 +232,7 @@ public class CloyuriSystemUpdateFragment extends InstrumentedFragment {
     }
 
     private void unbindUpdateEngine() {
+        mHasEngineStatus = false;
         if (mBound && mUpdateEngine != null) {
             try {
                 mUpdateEngine.unbind();
@@ -262,108 +251,190 @@ public class CloyuriSystemUpdateFragment extends InstrumentedFragment {
                 || mEngineStatus == UpdateEngine.UpdateStatusConstants.FINALIZING;
     }
 
-    private boolean isBusy() {
-        return isEngineRunning() || mLocalPhase == LocalPhase.STAGING;
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        mSession.state.observe(getViewLifecycleOwner(), phase -> render());
+    }
+
+    @Override
+    public void onDestroyView() {
+        if (mServerDialog != null) mServerDialog.dismiss();
+        mServerDialog = null;
+        mUpdateCard = null;
+        super.onDestroyView();
+    }
+
+    private SharedPreferences preferences() {
+        return requireContext().getSharedPreferences("cloyuri_ota", Context.MODE_PRIVATE);
+    }
+
+    private String server() {
+        return preferences().getString("url", CloyuriOtaClient.DEFAULT_SERVER);
+    }
+
+    private boolean canStart() {
+        return mOwner && mBound && mHasEngineStatus
+                && mEngineStatus == UpdateEngine.UpdateStatusConstants.IDLE && mSession.canStart();
+    }
+
+    private void editServer() {
+        if (!mOwner || !mSession.canStart()) return;
+        EditText input = new EditText(requireContext());
+        input.setSingleLine();
+        input.setHint(CloyuriOtaClient.DEFAULT_SERVER);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        input.setText(server());
+        input.selectAll();
+        int margin = Math.round(24 * getResources().getDisplayMetrics().density);
+        AlertDialog dialog = new AlertDialog.Builder(requireContext())
+                .setTitle(R.string.cloyuri_ota_source)
+                .setMessage(R.string.cloyuri_ota_source_hint)
+                .setView(input, margin, 0, margin, 0)
+                .setPositiveButton(android.R.string.ok, null)
+                .setNeutralButton(R.string.cloyuri_ota_reset, (d, w) -> {
+                    if (mSession.canStart()) {
+                        preferences().edit().remove("url").apply();
+                        mErrorMessage = null;
+                        mSession.clearOffer();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    if (!mSession.canStart()) {
+                        dialog.dismiss();
+                        return;
+                    }
+                    try {
+                        String url = CloyuriOtaClient.normalizeServer(input.getText().toString());
+                        preferences().edit().putString("url", url).apply();
+                        mErrorMessage = null;
+                        mSession.clearOffer();
+                        dialog.dismiss();
+                    } catch (IOException e) {
+                        input.setError(getString(R.string.cloyuri_ota_bad_source));
+                    }
+                }));
+        mServerDialog = dialog;
+        dialog.show();
+    }
+
+    private void onLocalOtaSelected(@Nullable Uri uri) {
+        if (uri == null || !isAdded() || !mOwner) return;
+        // Activity results can arrive before UpdateEngine reports its first status.
+        mPendingUri = uri;
+        consumePendingUri();
+    }
+
+    private void consumePendingUri() {
+        if (mPendingUri == null || !mHasEngineStatus || !isAdded()) return;
+        Uri uri = mPendingUri;
+        mPendingUri = null;
+        if (canStart()) {
+            mErrorMessage = null;
+            mSession.local(requireContext(), uri);
+        }
     }
 
     private void render() {
         if (!isAdded() || mUpdateCard == null) return;
-
         final boolean needReboot =
                 mEngineStatus == UpdateEngine.UpdateStatusConstants.UPDATED_NEED_REBOOT;
-        final boolean engineActive = isEngineRunning();
-        final boolean busy = isBusy();
-
-        mBtnLocal.setEnabled(!busy && !needReboot);
-
-        final boolean showCard = needReboot || engineActive
-                || mLocalPhase == LocalPhase.STAGING
-                || mLocalPhase == LocalPhase.LOCAL_READY;
-
-        if (!showCard) {
-            mUpdateCard.setVisibility(View.GONE);
-            mEmptyText.setVisibility(View.VISIBLE);
-            mIdleHint.setVisibility(View.VISIBLE);
-            if (!TextUtils.isEmpty(mErrorMessage)) {
-                mEmptyText.setText(mErrorMessage);
-                mIdleHint.setText(R.string.cloyuri_ota_local_hint);
+        final boolean applying = isEngineRunning() || mSession.phase() == Phase.INSTALLING;
+        final boolean checking = mSession.phase() == Phase.CHECKING;
+        mBtnLocal.setEnabled(canStart());
+        mBtnCheck.setEnabled(canStart());
+        mBtnSource.setEnabled(mOwner && mSession.canStart() && !applying && !needReboot);
+        mBtnCheck.setText(checking ? R.string.cloyuri_ota_checking : R.string.cloyuri_ota_check);
+        final boolean card = mOwner && (needReboot || applying || mSession.transferring()
+                || mSession.phase() == Phase.READY || mSession.phase() == Phase.OFFERED);
+        mUpdateCard.setVisibility(card ? View.VISIBLE : View.GONE);
+        mEmptyText.setVisibility(card ? View.GONE : View.VISIBLE);
+        mIdleHint.setVisibility(card ? View.GONE : View.VISIBLE);
+        if (!card) {
+            if (!mOwner) {
+                mEmptyText.setText(R.string.cloyuri_ota_owner_only);
+                mIdleHint.setVisibility(View.GONE);
             } else {
-                mEmptyText.setText(R.string.cloyuri_ota_status_idle);
-                mIdleHint.setText(R.string.cloyuri_ota_local_hint);
+                if (!TextUtils.isEmpty(mErrorMessage)) {
+                    mEmptyText.setText(mErrorMessage);
+                } else if (checking) {
+                    mEmptyText.setText(R.string.cloyuri_ota_checking);
+                } else {
+                    mEmptyText.setText(mSession.message != 0 ? mSession.message
+                            : R.string.cloyuri_ota_title);
+                }
+                mIdleHint.setText(getString(R.string.cloyuri_ota_hint, server()));
             }
             return;
         }
 
-        mEmptyText.setVisibility(View.GONE);
-        mIdleHint.setVisibility(View.GONE);
-        mUpdateCard.setVisibility(View.VISIBLE);
-
-        String title = mActiveTargetVersion;
-        String meta = mActiveTargetMeta;
-        if (mReadyPackage != null) {
-            title = "CloyuriOS " + mReadyPackage.getTargetVersion();
-            final String type = getString(mReadyPackage.isIncremental()
-                    ? R.string.cloyuri_ota_pkg_type_incremental
-                    : R.string.cloyuri_ota_pkg_type_full);
-            meta = type + " · " + Formatter.formatFileSize(requireContext(), mReadyPackage.file.length())
-                    + " · " + mReadyPackage.getSecurityPatch();
+        final CloyuriOtaClient.Update offer = mSession.offer;
+        final CloyuriOtaPackageParser.ParsedPackage pkg = mSession.ready;
+        String title = getString(R.string.cloyuri_ota_title);
+        String meta = "";
+        if (pkg != null) {
+            title = "CloyuriOS " + pkg.getTargetVersion();
+            final String type = getString(pkg.isIncremental()
+                    ? R.string.cloyuri_ota_pkg_type_incremental : R.string.cloyuri_ota_pkg_type_full);
+            meta = type + " · " + Formatter.formatFileSize(requireContext(), pkg.file.length())
+                    + " · " + pkg.getSecurityPatch();
+        } else if (offer != null) {
+            title = "CloyuriOS " + offer.version;
+            meta = Formatter.formatFileSize(requireContext(), offer.size) + " · " + offer.url.getHost()
+                    + (offer.notes.isEmpty() ? "" : "\n" + offer.notes);
         }
-        mCardTitle.setText(!TextUtils.isEmpty(title) ? title : getString(R.string.cloyuri_ota_title));
-        mCardMeta.setVisibility(TextUtils.isEmpty(meta) ? View.GONE : View.VISIBLE);
-        mCardMeta.setText(meta != null ? meta : "");
-
+        mCardTitle.setText(title);
+        mCardMeta.setVisibility(meta.isEmpty() ? View.GONE : View.VISIBLE);
+        mCardMeta.setText(meta);
+        mCardProgress.setVisibility(View.GONE);
+        mCardPercent.setText("");
+        mCardBtnPrimary.setEnabled(true);
         if (needReboot) {
             mCardStatus.setText(R.string.cloyuri_ota_status_need_reboot);
-            mCardPercent.setText("100%");
             mCardMeta.setVisibility(View.VISIBLE);
             mCardMeta.setText(R.string.cloyuri_ota_status_need_reboot_desc);
-            mCardProgress.setVisibility(View.VISIBLE);
-            mCardProgress.setIndeterminate(false);
-            mCardProgress.setProgress(100);
-            setCardButtons(
-                    null, null,
-                    getString(R.string.cloyuri_ota_reboot_title), v -> confirmAndReboot());
-        } else if (engineActive) {
-            final int pct = Math.max(0, Math.min(100, Math.round(mEngineProgress * 100f)));
+            setCardButtons(null, null, getString(R.string.cloyuri_ota_reboot_title),
+                    v -> confirmAndReboot());
+        } else if (applying) {
             mCardStatus.setText(mPaused
                     ? getString(R.string.cloyuri_ota_status_paused)
                     : engineStatusLabel(mEngineStatus));
-            mCardPercent.setText(pct + "%");
-            mCardProgress.setVisibility(View.VISIBLE);
-            mCardProgress.setIndeterminate(
-                    mEngineStatus == UpdateEngine.UpdateStatusConstants.CHECKING_FOR_UPDATE);
-            if (!mCardProgress.isIndeterminate()) {
-                mCardProgress.setProgress(pct);
-            }
-            setCardButtons(
-                    getString(R.string.cloyuri_ota_cancel_title), v -> cancelActiveUpdate(),
-                    getString(mPaused ? R.string.cloyuri_ota_resume_title : R.string.cloyuri_ota_pause_title),
-                    v -> togglePauseResume());
-        } else if (mLocalPhase == LocalPhase.STAGING) {
-            mCardStatus.setText(R.string.cloyuri_ota_status_staging);
-            mCardPercent.setText(mTransferPercent > 0 ? (mTransferPercent + "%") : "");
-            mCardProgress.setVisibility(View.VISIBLE);
-            mCardProgress.setIndeterminate(mTransferPercent <= 0);
-            if (mTransferPercent > 0) {
-                mCardProgress.setProgress(mTransferPercent);
-            }
-            setCardButtons(
-                    null, null,
-                    getString(R.string.cloyuri_ota_cancel_title), v -> cancelActiveUpdate());
-        } else if (mLocalPhase == LocalPhase.LOCAL_READY && mReadyPackage != null) {
+            showProgress(Math.max(0, Math.min(100, Math.round(mEngineProgress * 100f))));
+            setCardButtons(getString(R.string.cloyuri_ota_cancel_title), v -> cancelActiveUpdate(),
+                    getString(mPaused ? R.string.cloyuri_ota_resume_title
+                            : R.string.cloyuri_ota_pause_title), v -> togglePauseResume());
+        } else if (mSession.transferring()) {
+            boolean verifying = mSession.phase() == Phase.VERIFYING;
+            mCardStatus.setText(verifying ? R.string.cloyuri_ota_status_verifying
+                    : offer == null ? R.string.cloyuri_ota_status_staging
+                            : R.string.cloyuri_ota_downloading);
+            showProgress(verifying ? 0 : mSession.progress);
+            setCardButtons(null, null, getString(R.string.cloyuri_ota_cancel_title),
+                    v -> mSession.cancel());
+        } else if (mSession.phase() == Phase.OFFERED && offer != null) {
+            mCardStatus.setText(R.string.cloyuri_ota_available);
+            setCardButtons(getString(R.string.cloyuri_ota_cancel_title), v -> mSession.cancel(),
+                    getString(R.string.cloyuri_ota_download), v -> {
+                        if (canStart()) mSession.download(offer);
+                    });
+            mCardBtnPrimary.setEnabled(canStart());
+        } else if (mSession.phase() == Phase.READY && pkg != null) {
             mCardStatus.setText(R.string.cloyuri_ota_status_ready_install);
-            mCardPercent.setText("");
-            mCardProgress.setVisibility(View.GONE);
-            final CloyuriOtaPackageParser.ParsedPackage pkg = mReadyPackage;
-            setCardButtons(
-                    getString(R.string.cloyuri_ota_cancel_title), v -> {
-                        mReadyPackage = null;
-                        mLocalPhase = LocalPhase.NONE;
-                        cleanupStagedZipQuietly();
-                        render();
-                    },
+            setCardButtons(getString(R.string.cloyuri_ota_cancel_title), v -> mSession.cancel(),
                     getString(R.string.cloyuri_ota_install_button), v -> applyParsedPackage(pkg));
+            mCardBtnPrimary.setEnabled(mBound && mHasEngineStatus
+                    && mEngineStatus == UpdateEngine.UpdateStatusConstants.IDLE);
         }
+    }
+
+    private void showProgress(int percent) {
+        mCardPercent.setText(percent > 0 ? (percent + "%") : "");
+        mCardProgress.setVisibility(View.VISIBLE);
+        mCardProgress.setIndeterminate(percent <= 0);
+        if (percent > 0) mCardProgress.setProgress(percent);
     }
 
     private void setCardButtons(
@@ -399,146 +470,25 @@ public class CloyuriSystemUpdateFragment extends InstrumentedFragment {
         }
     }
 
-    private void onLocalOtaSelected(@Nullable Uri uri) {
-        if (uri == null || !isAdded()) return;
-        final Context appCtx = requireContext().getApplicationContext();
-        sTransferCancelled.set(false);
-        mErrorMessage = null;
-        mReadyPackage = null;
-        mLocalPhase = LocalPhase.STAGING;
-        mTransferPercent = 0;
-        mActiveTargetVersion = getString(R.string.cloyuri_ota_local_button);
-        mActiveTargetMeta = null;
-        render();
-
-        sExecutor.execute(() -> {
-            try {
-                copyUriToStagedZip(appCtx, uri);
-                if (sTransferCancelled.get()) {
-                    cleanupStagedZipQuietly();
-                    postUi(() -> {
-                        mLocalPhase = LocalPhase.NONE;
-                        render();
-                    });
-                    return;
-                }
-                final CloyuriOtaPackageParser.ParsedPackage pkg =
-                        CloyuriOtaPackageParser.parse(OTA_STAGED_ZIP);
-                postUi(() -> validateAndStageCard(pkg));
-            } catch (Exception e) {
-                Log.e(TAG, "Failed to stage/parse local OTA", e);
-                cleanupStagedZipQuietly();
-                postUi(() -> {
-                    mLocalPhase = LocalPhase.NONE;
-                    mErrorMessage = getString(
-                            R.string.cloyuri_ota_invalid_package,
-                            e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
-                    render();
-                });
-            }
-        });
-    }
-
-    private void validateAndStageCard(@NonNull CloyuriOtaPackageParser.ParsedPackage pkg) {
-        if (!isAdded()) return;
-        final String preDevice = pkg.getPreDevice();
-        if (!TextUtils.isEmpty(preDevice) && !TextUtils.equals(preDevice, Build.DEVICE)) {
-            cleanupStagedZipQuietly();
-            mLocalPhase = LocalPhase.NONE;
-            mErrorMessage = getString(R.string.cloyuri_ota_device_mismatch, preDevice, Build.DEVICE);
-            render();
-            return;
-        }
-        final String preInc = pkg.getPreBuildIncremental();
-        final String curInc = SystemProperties.get(
-                "ro.build.version.incremental", Build.VERSION.INCREMENTAL);
-        if (!TextUtils.isEmpty(preInc) && !TextUtils.equals(preInc, curInc)) {
-            cleanupStagedZipQuietly();
-            mLocalPhase = LocalPhase.NONE;
-            mErrorMessage = getString(R.string.cloyuri_ota_incremental_base_mismatch, preInc, curInc);
-            render();
-            return;
-        }
-
-        mReadyPackage = pkg;
-        mActiveTargetVersion = "CloyuriOS " + pkg.getTargetVersion();
-        final String type = getString(pkg.isIncremental()
-                ? R.string.cloyuri_ota_pkg_type_incremental
-                : R.string.cloyuri_ota_pkg_type_full);
-        mActiveTargetMeta = type + " · "
-                + Formatter.formatFileSize(requireContext(), pkg.file.length())
-                + " · " + pkg.getSecurityPatch();
-        mLocalPhase = LocalPhase.LOCAL_READY;
-        mErrorMessage = null;
-        render();
-    }
-
-    private void copyUriToStagedZip(@NonNull Context context, @NonNull Uri uri) throws IOException {
-        if (!OTA_STAGING_DIR.exists() && !OTA_STAGING_DIR.mkdirs()) {
-            throw new IOException("Cannot access " + OTA_STAGING_DIR);
-        }
-        final ContentResolver cr = context.getContentResolver();
-        long totalSize = -1L;
-        try (Cursor c = cr.query(uri, new String[]{OpenableColumns.SIZE}, null, null, null)) {
-            if (c != null && c.moveToFirst() && !c.isNull(0)) {
-                totalSize = c.getLong(0);
-            }
-        } catch (Exception ignored) {
-        }
-
-        if (OTA_STAGED_ZIP.exists()) OTA_STAGED_ZIP.delete();
-        final byte[] buf = new byte[256 * 1024];
-        long copied = 0L;
-        int lastPct = -1;
-        try (InputStream in = cr.openInputStream(uri);
-             BufferedOutputStream out = new BufferedOutputStream(new FileOutputStream(OTA_STAGED_ZIP))) {
-            if (in == null) throw new IOException("Unable to open file");
-            int n;
-            while ((n = in.read(buf)) > 0) {
-                if (sTransferCancelled.get()) return;
-                out.write(buf, 0, n);
-                copied += n;
-                if (totalSize > 0) {
-                    final int pct = (int) Math.min(100L, (copied * 100L) / totalSize);
-                    if (pct != lastPct) {
-                        lastPct = pct;
-                        postUi(() -> {
-                            mTransferPercent = pct;
-                            render();
-                        });
-                    }
-                }
-            }
-            out.flush();
-        }
-        ensureReadableByUpdateEngine(OTA_STAGED_ZIP);
-    }
-
     private void applyParsedPackage(@NonNull CloyuriOtaPackageParser.ParsedPackage pkg) {
-        bindUpdateEngine();
-        if (!mBound || mUpdateEngine == null) {
-            mErrorMessage = getString(R.string.cloyuri_ota_status_bind_failed);
-            mLocalPhase = LocalPhase.NONE;
-            render();
-            return;
-        }
+        if (!mOwner || !mBound || !mHasEngineStatus || mUpdateEngine == null
+                || mEngineStatus != UpdateEngine.UpdateStatusConstants.IDLE
+                || !mSession.claim(pkg)) return;
         try {
             mErrorMessage = null;
             mPaused = false;
-            mLocalPhase = LocalPhase.NONE;
-            final String fileUrl = "file://" + pkg.file.getAbsolutePath();
-            mUpdateEngine.applyPayload(fileUrl, pkg.payloadOffset, pkg.payloadSize, pkg.headers);
-            syncSystemUpdateManager(UpdateEngine.UpdateStatusConstants.DOWNLOADING);
-            render();
+            mEngineStatus = UpdateEngine.UpdateStatusConstants.DOWNLOADING;
+            mEngineProgress = 0f;
+            mUpdateEngine.applyPayload("file://" + pkg.file.getAbsolutePath(), pkg.payloadOffset,
+                    pkg.payloadSize, pkg.headers);
+            syncSystemUpdateManager(mEngineStatus);
         } catch (Exception e) {
             Log.e(TAG, "applyPayload failed", e);
-            mErrorMessage = getString(
-                    R.string.cloyuri_ota_invalid_package,
-                    e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
-            mReadyPackage = null;
-            cleanupStagedZipQuietly();
-            render();
+            mEngineStatus = UpdateEngine.UpdateStatusConstants.IDLE;
+            mSession.completed();
+            mErrorMessage = getString(R.string.cloyuri_ota_start_failed);
         }
+        render();
     }
 
     private void togglePauseResume() {
@@ -558,10 +508,6 @@ public class CloyuriSystemUpdateFragment extends InstrumentedFragment {
     }
 
     private void cancelActiveUpdate() {
-        if (mLocalPhase == LocalPhase.STAGING) {
-            sTransferCancelled.set(true);
-            return;
-        }
         if (mBound && mUpdateEngine != null) {
             try {
                 mUpdateEngine.cancel();
@@ -581,21 +527,6 @@ public class CloyuriSystemUpdateFragment extends InstrumentedFragment {
                     if (pm != null) pm.reboot(null);
                 })
                 .show();
-    }
-
-    private static void ensureReadableByUpdateEngine(@NonNull File file) {
-        try {
-            Os.chmod(file.getAbsolutePath(), 0644);
-        } catch (ErrnoException e) {
-            file.setReadable(true, false);
-        }
-    }
-
-    private static void cleanupStagedZipQuietly() {
-        try {
-            if (OTA_STAGED_ZIP.exists()) OTA_STAGED_ZIP.delete();
-        } catch (Exception ignored) {
-        }
     }
 
     private void syncSystemUpdateManager(int engineStatus) {
@@ -649,11 +580,5 @@ public class CloyuriSystemUpdateFragment extends InstrumentedFragment {
             default:
                 return "Error " + errorCode;
         }
-    }
-
-    private void postUi(@NonNull Runnable r) {
-        mMainHandler.post(() -> {
-            if (isAdded()) r.run();
-        });
     }
 }

@@ -7,14 +7,12 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Resources;
-import android.net.InetAddresses;
 import android.net.IpPrefix;
 import android.net.LinkAddress;
 import android.net.wifi.ScanResult;
 import android.net.wifi.SoftApCapability;
 import android.net.wifi.SoftApConfiguration;
 import android.net.wifi.WifiManager;
-import android.net.wifi.WifiScanner;
 import android.provider.Settings;
 import android.text.InputType;
 import android.util.SparseIntArray;
@@ -32,8 +30,6 @@ import androidx.preference.PreferenceScreen;
 import androidx.preference.SwitchPreferenceCompat;
 
 import com.android.settings.R;
-import com.google.android.material.chip.Chip;
-import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.TextInputEditText;
 import com.google.android.material.textfield.TextInputLayout;
@@ -56,8 +52,6 @@ import java.util.function.Consumer;
 final class CloyuriHotspotRadioPreferences {
     private static final int[] AP_BANDS = {SoftApConfiguration.BAND_2GHZ,
             SoftApConfiguration.BAND_5GHZ, SoftApConfiguration.BAND_6GHZ};
-    private static final int[] SCAN_BANDS = {WifiScanner.WIFI_BAND_24_GHZ,
-            WifiScanner.WIFI_BAND_5_GHZ, WifiScanner.WIFI_BAND_6_GHZ};
     private static final String[] BAND_LABELS = {"2.4 GHz", "5 GHz", "6 GHz"};
     private static final String[] PINNED_COUNTRIES = {
             "CN", "HK", "TW", "US", "JP", "SG", "KR", "GB", "DE", "AU", "CA"
@@ -68,6 +62,7 @@ final class CloyuriHotspotRadioPreferences {
 
     private final Context mContext;
     private final WifiManager mWifi;
+    private final Runnable mRadioChanged;
     private PreferenceCategory mRadioCategory;
     private PreferenceCategory mNetCategory;
     private SoftApCapability mCapability;
@@ -80,7 +75,8 @@ final class CloyuriHotspotRadioPreferences {
         }
     };
 
-    CloyuriHotspotRadioPreferences(Context context, WifiManager wifi) {
+    CloyuriHotspotRadioPreferences(Context context, WifiManager wifi, Runnable radioChanged) {
+        mRadioChanged = radioChanged;
         mContext = context;
         mWifi = wifi;
     }
@@ -104,6 +100,7 @@ final class CloyuriHotspotRadioPreferences {
         mNetCategory.setTitle(R.string.cloyuri_hotspot_network_cat);
         mNetCategory.setOrder(55);
         screen.addPreference(mNetCategory);
+        addNetworkPreferences();
 
         mWifi.registerSoftApCallback(mContext.getMainExecutor(), mCallback);
         render();
@@ -130,16 +127,15 @@ final class CloyuriHotspotRadioPreferences {
         final SoftApConfiguration config = mWifi.getSoftApConfiguration();
         if (config == null) return;
         mRadioCategory.removeAll();
-        mNetCategory.removeAll();
 
         final SparseIntArray configured = config.getChannels();
         final int band = configured.size() == 1 ? configured.keyAt(0) : 0;
         final int channel = configured.size() == 1 ? configured.valueAt(0) : 0;
 
-        // Do not offer a band until the Soft AP reports usable channels.
+        // Capability is independent of the current WPA mode. Offer a migration on selection.
         final Map<String, CharSequence> bandEntries = new LinkedHashMap<>();
         for (int i = 0; i < AP_BANDS.length; i++) {
-            if (supportedChannels(AP_BANDS[i], config).length != 0) {
+            if (availableChannels(AP_BANDS[i]).length != 0) {
                 bandEntries.put(Integer.toString(AP_BANDS[i]), BAND_LABELS[i]);
             }
         }
@@ -148,7 +144,7 @@ final class CloyuriHotspotRadioPreferences {
             if (!bandEntries.containsKey(selection)) {
                 selection = CURRENT;
                 bandEntries.put(CURRENT, mContext.getText(configured.size() > 1
-                        ? R.string.cloyuri_hotspot_bridged : R.string.cloyuri_hotspot_band));
+                        ? R.string.cloyuri_hotspot_bridged : R.string.cloyuri_hotspot_auto));
             }
             final ListPreference bandsPref = new ListPreference(mContext);
             bandsPref.setKey("cloyuri_hotspot_band");
@@ -160,27 +156,23 @@ final class CloyuriHotspotRadioPreferences {
             bandsPref.setValue(selection);
             bandsPref.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
             bandsPref.setOnPreferenceChangeListener((p, value) -> CURRENT.equals(value)
-                    || save(b -> b.setBand(Integer.parseInt(value.toString())), true));
+                    || selectBand(Integer.parseInt(value.toString())));
             mRadioCategory.addPreference(bandsPref);
         }
 
-        // 2. Center frequency (MHz) — Material 3 OutlinedBox + ChipGroup
-        final Preference frequency = new Preference(mContext);
-        frequency.setKey("cloyuri_hotspot_frequency");
-        frequency.setOrder(20);
-        frequency.setTitle(R.string.cloyuri_hotspot_frequency);
-        frequency.setPersistent(false);
-        final int currentMHz = frequencyFor(band, channel);
-        if (currentMHz > 0) {
-            frequency.setSummary(currentMHz + " MHz (Ch " + channel + ")");
-        } else {
-            frequency.setSummary(R.string.cloyuri_hotspot_auto);
+        if (mCapability != null && mCapability.areFeaturesSupported(
+                SoftApCapability.SOFTAP_FEATURE_BAND_6G_SUPPORTED)
+                && availableChannels(SoftApConfiguration.BAND_6GHZ).length == 0) {
+            final Preference info = new Preference(mContext);
+            info.setKey("cloyuri_hotspot_6ghz_unavailable");
+            info.setTitle("6 GHz");
+            info.setOrder(15);
+            info.setSelectable(false);
+            info.setEnabled(false);
+            info.setSummary(R.string.cloyuri_hotspot_no_channel);
+            mRadioCategory.addPreference(info);
         }
-        frequency.setOnPreferenceClickListener(p -> {
-            showFrequencyDialog(config, band, currentMHz);
-            return true;
-        });
-        mRadioCategory.addPreference(frequency);
+        addFrequencyPreference(band, channel);
 
         // 3. Wi-Fi Standard
         addStandardPreference(config, bandEntries);
@@ -198,12 +190,14 @@ final class CloyuriHotspotRadioPreferences {
         hidden.setOnPreferenceChangeListener((p, value) ->
                 save(b -> b.setHiddenSsid((Boolean) value), false));
         mRadioCategory.addPreference(hidden);
+    }
 
-        // === Category 2: Network ===
-        // 1. Gateway & prefix length (M3 OutlinedBox dialog)
+    // Capability updates only concern the radio. Keep in-progress DNS edits alive.
+    private void addNetworkPreferences() {
         addGatewayPreference();
-        // 2. Hotspot DNS (M3 OutlinedBox dialog)
-        addDnsPreference();
+        final Preference dns = new HotspotDnsPreference(mContext);
+        dns.setOrder(20);
+        mNetCategory.addPreference(dns);
         // 3. Share VPN
         final SwitchPreferenceCompat vpn = new SwitchPreferenceCompat(mContext);
         vpn.setKey("cloyuri_hotspot_vpn");
@@ -317,6 +311,11 @@ final class CloyuriHotspotRadioPreferences {
                     return error();
                 }
                 updateCountrySummary(country, code);
+                // Re-register for the current capability even if the country did not change.
+                mWifi.unregisterSoftApCallback(mCallback);
+                mCapability = null;
+                mWifi.registerSoftApCallback(mContext.getMainExecutor(), mCallback);
+                mContext.getMainExecutor().execute(this::render);
                 return true;
             } catch (IllegalArgumentException | SecurityException e) {
                 return error();
@@ -366,34 +365,9 @@ final class CloyuriHotspotRadioPreferences {
         mNetCategory.addPreference(pref);
     }
 
-    private void addDnsPreference() {
-        final String key = "cloyuri_hotspot_dns";
-        final Preference pref = new Preference(mContext);
-        pref.setKey(key);
-        pref.setOrder(20);
-        pref.setPersistent(false);
-        pref.setTitle(R.string.cloyuri_hotspot_dns);
-        final String saved = Settings.Global.getString(mContext.getContentResolver(), key);
-        pref.setSummary(saved == null || saved.isEmpty()
-                ? mContext.getString(R.string.cloyuri_hotspot_auto) : saved);
-        pref.setOnPreferenceClickListener(p -> {
-            showMaterialTextDialog(
-                    R.string.cloyuri_hotspot_dns,
-                    "1.1.1.1, 8.8.8.8",
-                    Settings.Global.getString(mContext.getContentResolver(), key),
-                    InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI,
-                    raw -> validateDns(raw),
-                    validated -> {
-                        if (!Settings.Global.putString(mContext.getContentResolver(), key, validated)) {
-                            error();
-                            return;
-                        }
-                        pref.setSummary(validated.isEmpty()
-                                ? mContext.getString(R.string.cloyuri_hotspot_auto) : validated);
-                    });
-            return true;
-        });
-        mNetCategory.addPreference(pref);
+    private Context dialogContext() {
+        return new ContextThemeWrapper(mContext,
+                com.google.android.material.R.style.Theme_Material3_DynamicColors_DayNight);
     }
 
     private interface Validator {
@@ -407,8 +381,7 @@ final class CloyuriHotspotRadioPreferences {
             int inputType,
             Validator validator,
             Consumer<String> onValidated) {
-        final Context themed = new ContextThemeWrapper(
-                mContext, com.google.android.material.R.style.Theme_Material3_DynamicColors_DayNight);
+        final Context themed = dialogContext();
         final View view = LayoutInflater.from(themed)
                 .inflate(R.layout.cloyuri_hotspot_text_dialog, null);
         final TextInputLayout layout = view.findViewById(R.id.cloyuri_dialog_input_layout);
@@ -441,87 +414,6 @@ final class CloyuriHotspotRadioPreferences {
         dialog.show();
     }
 
-    private void showFrequencyDialog(SoftApConfiguration config, int currentBand, int currentMHz) {
-        final Context themed = new ContextThemeWrapper(
-                mContext, com.google.android.material.R.style.Theme_Material3_DynamicColors_DayNight);
-        final View view = LayoutInflater.from(themed)
-                .inflate(R.layout.cloyuri_hotspot_freq_dialog, null);
-        final TextInputLayout layout = view.findViewById(R.id.cloyuri_freq_input_layout);
-        final TextInputEditText input = view.findViewById(R.id.cloyuri_freq_input);
-        final ChipGroup chips = view.findViewById(R.id.cloyuri_freq_chips);
-
-        if (currentMHz > 0) {
-            input.setText(Integer.toString(currentMHz));
-            input.setSelection(input.getText().length());
-        }
-
-        // Add "Auto" chip + supported channel chips
-        final Chip autoChip = new Chip(themed);
-        autoChip.setText(R.string.cloyuri_hotspot_auto);
-        autoChip.setCheckable(true);
-        autoChip.setChecked(currentMHz <= 0);
-        autoChip.setOnClickListener(v -> {
-            input.setText("");
-            layout.setError(null);
-        });
-        chips.addView(autoChip);
-
-        final int[] listBands = isSingleBand(currentBand) ? new int[]{currentBand} : AP_BANDS;
-        for (int b : listBands) {
-            for (int ch : supportedChannels(b, config)) {
-                final int mhz = frequencyFor(b, ch);
-                if (mhz > 0) {
-                    final Chip chip = new Chip(themed);
-                    chip.setText(mhz + " (" + ch + ")");
-                    chip.setCheckable(true);
-                    chip.setChecked(mhz == currentMHz);
-                    chip.setOnClickListener(v -> {
-                        final String s = Integer.toString(mhz);
-                        input.setText(s);
-                        input.setSelection(s.length());
-                        layout.setError(null);
-                    });
-                    chips.addView(chip);
-                }
-            }
-        }
-
-        final AlertDialog dialog = new MaterialAlertDialogBuilder(themed)
-                .setTitle(R.string.cloyuri_hotspot_frequency)
-                .setView(view)
-                .setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(android.R.string.ok, null)
-                .create();
-        dialog.setOnShowListener(d -> dialog.getButton(DialogInterface.BUTTON_POSITIVE)
-                .setOnClickListener(v -> {
-                    final String raw = input.getText() == null ? "" : input.getText().toString().trim();
-                    if (applyFrequencyInput(raw, currentBand)) {
-                        layout.setError(null);
-                        dialog.dismiss();
-                    } else {
-                        layout.setError(mContext.getString(R.string.cloyuri_hotspot_error));
-                    }
-                }));
-        dialog.show();
-    }
-
-    private boolean applyFrequencyInput(String raw, int currentBand) {
-        if (raw.isEmpty()) {
-            final int fallbackBand = isSingleBand(currentBand)
-                    ? currentBand : SoftApConfiguration.BAND_5GHZ;
-            return save(b -> b.setBand(fallbackBand), true);
-        }
-        final int mhz;
-        try {
-            mhz = Integer.parseInt(raw);
-        } catch (NumberFormatException e) {
-            return false;
-        }
-        final int[] bandAndChannel = parseFrequencyMhz(mhz, currentBand);
-        if (bandAndChannel == null) return false;
-        return save(b -> b.setChannel(bandAndChannel[1], bandAndChannel[0]), true);
-    }
-
     private static String validateGateway(String raw) {
         if (raw.isEmpty()) return "";
         final LinkAddress addr = new LinkAddress(raw);
@@ -548,21 +440,6 @@ final class CloyuriHotspotRadioPreferences {
         return raw;
     }
 
-    private static String validateDns(String raw) {
-        if (raw.isEmpty()) return "";
-        final ArrayList<String> dns = new ArrayList<>();
-        for (String word : raw.split("[,\s]+")) {
-            if (word.isEmpty()) continue;
-            final InetAddress server = InetAddresses.parseNumericAddress(word);
-            if (!(server instanceof Inet4Address) || server.isAnyLocalAddress()
-                    || server.isMulticastAddress() || server.isLoopbackAddress()) {
-                throw new IllegalArgumentException();
-            }
-            dns.add(server.getHostAddress());
-        }
-        return String.join(",", dns);
-    }
-
     private boolean supportsApAc() {
         final PackageManager pm = mContext.getPackageManager();
         final Intent resourcesIntent = new Intent(
@@ -581,73 +458,141 @@ final class CloyuriHotspotRadioPreferences {
         return false;
     }
 
-    static int[] parseFrequencyMhz(int mhz, int preferredBand) {
-        if (mhz == 2484) return new int[]{SoftApConfiguration.BAND_2GHZ, 14};
-        if (mhz >= 2412 && mhz <= 2472 && (mhz - 2407) % 5 == 0) {
-            final int ch = (mhz - 2407) / 5;
-            if (ch >= 1 && ch <= 13) return new int[]{SoftApConfiguration.BAND_2GHZ, ch};
-        }
-        if (preferredBand == SoftApConfiguration.BAND_6GHZ
-                && mhz >= 5955 && mhz <= 7115 && (mhz - 5950) % 5 == 0) {
-            final int ch = (mhz - 5950) / 5;
-            if (ch >= 1 && ch <= 233) return new int[]{SoftApConfiguration.BAND_6GHZ, ch};
-        }
-        if (mhz >= 5170 && mhz <= 5980 && (mhz - 5000) % 5 == 0) {
-            final int ch = (mhz - 5000) / 5;
-            if (ch >= 34 && ch <= 196) return new int[]{SoftApConfiguration.BAND_5GHZ, ch};
-        }
-        if (mhz >= 5955 && mhz <= 7115 && (mhz - 5950) % 5 == 0) {
-            final int ch = (mhz - 5950) / 5;
-            if (ch >= 1 && ch <= 233) return new int[]{SoftApConfiguration.BAND_6GHZ, ch};
-        }
-        return null;
-    }
-
     private static boolean isSingleBand(int band) {
         return band == SoftApConfiguration.BAND_2GHZ
                 || band == SoftApConfiguration.BAND_5GHZ
                 || band == SoftApConfiguration.BAND_6GHZ;
     }
 
-    private int[] supportedChannels(int band, SoftApConfiguration config) {
-        if (mCapability == null || config == null || scannerBand(band) < 0) return new int[0];
-        if (band == SoftApConfiguration.BAND_6GHZ
-                && config.getSecurityType() != SoftApConfiguration.SECURITY_TYPE_WPA3_SAE
-                && config.getSecurityType() != SoftApConfiguration.SECURITY_TYPE_WPA3_OWE) {
-            return new int[0];
-        }
-        return mCapability.getSupportedChannelList(band);
+    private int[] availableChannels(int band) {
+        if (mCapability == null || !isSingleBand(band)) return new int[0];
+        return HotspotNetworkPolicy.availableChannels(band,
+                mCapability.getSupportedChannelList(band));
     }
 
-    static int allowedChannel(int band, int frequencyMhz, int[] allowedChannels) {
-        if (frequencyMhz <= 0) return -1;
-        for (int channel : allowedChannels) {
-            if (frequencyFor(band, channel) == frequencyMhz) return channel;
+    private void addFrequencyPreference(int band, int channel) {
+        final ListPreference list = new ListPreference(mContext);
+        list.setKey("cloyuri_hotspot_frequency");
+        list.setTitle(R.string.cloyuri_hotspot_frequency);
+        list.setDialogTitle(R.string.cloyuri_hotspot_frequency);
+        list.setOrder(20);
+        list.setPersistent(false);
+        final int[] allowed = availableChannels(band);
+        final CharSequence[] entries = new CharSequence[allowed.length + 1];
+        final String[] values = new String[entries.length];
+        entries[0] = mContext.getText(R.string.cloyuri_hotspot_auto);
+        values[0] = HotspotNetworkPolicy.channelKey(band, 0);
+        for (int i = 0; i < allowed.length; i++) {
+            entries[i + 1] = mContext.getString(R.string.cloyuri_hotspot_channel_label,
+                    HotspotNetworkPolicy.frequencyFor(band, allowed[i]), allowed[i]);
+            values[i + 1] = HotspotNetworkPolicy.channelKey(band, allowed[i]);
         }
-        return -1;
+        list.setEntries(entries);
+        list.setEntryValues(values);
+        list.setValue(HotspotNetworkPolicy.channelKey(band, channel));
+        if (allowed.length == 0) {
+            list.setEnabled(false);
+            list.setSummary(isSingleBand(band) ? R.string.cloyuri_hotspot_no_channel
+                    : R.string.cloyuri_hotspot_select_band);
+        } else if (list.getEntry() == null) {
+            list.setSummary(R.string.cloyuri_hotspot_stale_channel);
+        } else {
+            list.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
+        }
+        list.setOnPreferenceChangeListener((pref, value) -> {
+            final int next = HotspotNetworkPolicy.decodeChannel(band, value.toString());
+            final SoftApConfiguration current = mWifi.getSoftApConfiguration();
+            // The country or band can change while the selection dialog is open.
+            if (current == null || current.getChannels().size() != 1
+                    || current.getChannels().keyAt(0) != band
+                    || !isAvailable(band, next)) {
+                render();
+                return error();
+            }
+            return save(builder -> {
+                if (next == 0) builder.setBand(band);
+                else builder.setChannel(next, band);
+            }, true);
+        });
+        mRadioCategory.addPreference(list);
     }
 
-    private static int frequencyFor(int band, int channel) {
-        if (channel <= 0) return -1;
-        if (band == SoftApConfiguration.BAND_2GHZ) {
-            return channel == 14 ? 2484 : (channel >= 1 && channel <= 13 ? 2407 + channel * 5 : -1);
-        }
-        if (band == SoftApConfiguration.BAND_5GHZ) {
-            return channel >= 34 && channel <= 196 ? 5000 + channel * 5 : -1;
-        }
-        if (band == SoftApConfiguration.BAND_6GHZ) {
-            return channel >= 1 && channel <= 233 ? 5950 + channel * 5 : -1;
-        }
-        final int scannerBand = scannerBand(band);
-        return scannerBand < 0 ? -1
-                : ScanResult.convertChannelToFrequencyMhzIfSupported(channel, scannerBand);
+    private boolean isAvailable(int band, int channel) {
+        final int[] allowed = availableChannels(band);
+        return allowed.length > 0
+                && (channel == 0 || Arrays.stream(allowed).anyMatch(c -> c == channel));
     }
 
-    private static int scannerBand(int band) {
-        for (int i = 0; i < AP_BANDS.length; i++) {
-            if (AP_BANDS[i] == band) return SCAN_BANDS[i];
+    private boolean selectBand(int band) {
+        final SoftApConfiguration current = mWifi.getSoftApConfiguration();
+        if (current == null || !isAvailable(band, 0)) return error();
+        if (current.getChannels().size() == 1 && current.getChannels().keyAt(0) == band) {
+            return true;
         }
-        return -1;
+        if (band != SoftApConfiguration.BAND_6GHZ) {
+            return save(builder -> builder.setBand(band), true);
+        }
+        final int security = current.getSecurityType();
+        final int newSecurity = HotspotNetworkPolicy.sixGhzSecurity(security);
+        final boolean enhancedOpen = newSecurity == SoftApConfiguration.SECURITY_TYPE_WPA3_OWE;
+        final long feature = enhancedOpen ? SoftApCapability.SOFTAP_FEATURE_WPA3_OWE
+                : SoftApCapability.SOFTAP_FEATURE_WPA3_SAE;
+        final int mode = Settings.Global.getInt(
+                mContext.getContentResolver(), HotspotStandardPolicy.KEY, 0);
+        final boolean resetStandard = mode != 0 && mode < ScanResult.WIFI_STANDARD_11AX;
+        if (newSecurity == -1 || !mCapability.areFeaturesSupported(feature)
+                || (!enhancedOpen && android.text.TextUtils.isEmpty(current.getPassphrase()))) {
+            Toast.makeText(mContext, R.string.cloyuri_hotspot_security_needed,
+                    Toast.LENGTH_LONG).show();
+            return false;
+        }
+        if (newSecurity == security && !resetStandard) {
+            return save(builder -> builder.setBand(band), true);
+        }
+        final StringBuilder message = new StringBuilder();
+        if (security != newSecurity) {
+            message.append(mContext.getText(enhancedOpen
+                    ? R.string.cloyuri_hotspot_enable_owe : R.string.cloyuri_hotspot_enable_sae));
+        }
+        if (resetStandard) {
+            if (message.length() > 0) message.append("\n\n");
+            message.append(mContext.getText(R.string.cloyuri_hotspot_reset_standard));
+        }
+        new MaterialAlertDialogBuilder(dialogContext())
+                .setTitle(R.string.cloyuri_hotspot_enable_6ghz)
+                .setMessage(message)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    final SoftApConfiguration latest = mWifi.getSoftApConfiguration();
+                    if (!current.equals(latest) || !isAvailable(band, 0)
+                            || !mCapability.areFeaturesSupported(feature)
+                            || mode != Settings.Global.getInt(mContext.getContentResolver(),
+                                    HotspotStandardPolicy.KEY, 0)) {
+                        render();
+                        error();
+                        return;
+                    }
+                    if (resetStandard && !Settings.Global.putInt(mContext.getContentResolver(),
+                            HotspotStandardPolicy.KEY, 0)) {
+                        error();
+                        return;
+                    }
+                    boolean saved = save(builder -> {
+                        if (security != newSecurity) {
+                            builder.setPassphrase(enhancedOpen ? null : latest.getPassphrase(),
+                                    newSecurity);
+                        }
+                        if (resetStandard) HotspotStandardPolicy.apply(builder, 0, mCapability);
+                        builder.setBand(band);
+                    }, true);
+                    if (!saved && resetStandard) {
+                        Settings.Global.putInt(mContext.getContentResolver(),
+                                HotspotStandardPolicy.KEY, mode);
+                    }
+                })
+                .show();
+        // The callback will update the UI only after the user confirms the change.
+        return false;
     }
 
     private boolean save(Consumer<SoftApConfiguration.Builder> edit, boolean refresh) {
@@ -657,7 +602,13 @@ final class CloyuriHotspotRadioPreferences {
             final SoftApConfiguration.Builder builder = new SoftApConfiguration.Builder(current);
             edit.accept(builder);
             if (!mWifi.setSoftApConfiguration(builder.build())) return error();
-            if (refresh) mContext.getMainExecutor().execute(this::render);
+            if (refresh) {
+                mContext.getMainExecutor().execute(() -> {
+                    if (mRadioCategory == null) return;
+                    mRadioChanged.run();
+                    render();
+                });
+            }
             return true;
         } catch (IllegalArgumentException | IllegalStateException | SecurityException e) {
             return error();

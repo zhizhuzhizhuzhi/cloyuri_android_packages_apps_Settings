@@ -105,7 +105,6 @@ import com.android.settings.system.CloyuriSystemUpdateFragment;
 import com.android.settings.display.CloyuriDcDimmingSettings;
 import com.android.settings.display.CloyuriRefreshRateSettings;
 import com.android.settings.display.CloyuriStatusBarIcons;
-import com.android.settings.security.CloyuriPifSettings;
 import com.android.settings.wifi.tether.CloyuriHotspotSettings;
 import com.android.settings.datausage.DataSaverSummary;
 import com.android.settings.datausage.DataUsageList;
@@ -383,13 +382,14 @@ public class SettingsGateway {
             CloyuriPerAppSecurityFragment.class.getName(),
             CloyuriAppJumpRulesFragment.class.getName(),
             CloyuriSecurityCenter.class.getName(),
+            com.android.settings.security.CloyuriAppOpsFragment.class.getName(),
+            com.android.settings.security.CloyuriMiPushFragment.class.getName(),
             com.android.settings.security.CloyuriBlockLogFragment.class.getName(),
             CloyuriAppVolumeSettings.class.getName(),
             CloyuriSystemUpdateFragment.class.getName(),
             CloyuriDcDimmingSettings.class.getName(),
             CloyuriRefreshRateSettings.class.getName(),
             CloyuriStatusBarIcons.class.getName(),
-            CloyuriPifSettings.class.getName(),
             CloyuriHotspotSettings.class.getName(),
             NetworkDashboardFragment.class.getName(),
             ConnectedDeviceDashboardFragment.class.getName(),

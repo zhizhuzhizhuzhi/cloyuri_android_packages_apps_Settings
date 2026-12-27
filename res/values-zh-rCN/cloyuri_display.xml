@@ -9,7 +9,7 @@
     <string name="cloyuri_refresh_hz_adaptive">%1$s Hz（自适应）</string>
     <string name="cloyuri_refresh_keywords">屏幕刷新率、流畅度、60 Hz、90 Hz、120 Hz、144 Hz、165 Hz</string>
 
-    <string name="cloyuri_status_icons">状态栏图标</string>
+    <string name="cloyuri_status_icons">状态栏与快速设置</string>
     <string name="cloyuri_status_icons_category_indicators">状态指示</string>
     <string name="cloyuri_status_icons_category_icons">系统图标</string>
     <string name="cloyuri_slot_wifi">Wi-Fi</string>
@@ -26,11 +26,14 @@
     <string name="cloyuri_slot_rotate">旋转锁定</string>
     <string name="cloyuri_slot_ethernet">以太网</string>
     <string name="cloyuri_network_speed">实时网速</string>
-    <string name="cloyuri_security_center">安全中心</string>
+    <string name="cloyuri_security_center">权限中心</string>
     <string name="cloyuri_network_speed_threshold">隐藏阈值</string>
     <string-array name="cloyuri_network_speed_mode_entries">
         <item>关闭</item>
         <item>始终显示</item>
         <item>低于阈值时隐藏</item>
     </string-array>
+    <string name="cloyuri_notification_icon_style">通知图标样式</string>
+    <string name="cloyuri_notification_icon_default">通知原有图标（默认）</string>
+    <string name="cloyuri_notification_icon_color">应用彩色图标</string>
 </resources>

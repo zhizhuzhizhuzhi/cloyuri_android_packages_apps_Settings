@@ -107,7 +107,7 @@ public class AppPermissionPreferenceControllerTest {
     }
 
     @Test
-    public void onPermissionSummaryResult_noRequestedPermission_shouldDisablePreference() {
+    public void onPermissionSummaryResult_noAppEntry_shouldDisablePreference() {
         mController.displayPreference(mScreen);
 
         mController.mPermissionCallback.onPermissionSummaryResult(0, 1, new ArrayList<>());
@@ -152,6 +152,20 @@ public class AppPermissionPreferenceControllerTest {
 
         verify(mPreference).setEnabled(true);
         verify(mPreference).setSummary("Storage and 2 additional permissions");
+    }
+
+    @Test
+    public void noRuntimePermissions_localApp_stillHasAppOps() {
+        final ApplicationsState.AppEntry entry = mock(ApplicationsState.AppEntry.class);
+        entry.info = new ApplicationInfo();
+        entry.info.packageName = "package1";
+        entry.info.uid = android.os.Process.myUid();
+        when(mFragment.getAppEntry()).thenReturn(entry);
+        mController.displayPreference(mScreen);
+
+        mController.mPermissionCallback.onPermissionSummaryResult(0, 0, new ArrayList<>());
+
+        verify(mPreference).setEnabled(true);
     }
 
     @Test

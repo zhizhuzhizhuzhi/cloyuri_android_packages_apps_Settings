@@ -203,21 +203,17 @@ public class UdfpsEnrollEnrollingView extends GlifLayout {
     }
 
     void setFocusOnDescription() {
-        final ScrollView headerScrollView = findViewById(R.id.sud_header_scroll_view);
         final TextView descriptionView = getDescriptionTextView();
-        if (descriptionView != null && !descriptionView.getText().isEmpty()) {
-            descriptionView.post(
-                    () -> {
-                    Rect scrollBounds = new Rect();
-                    headerScrollView.getHitRect(scrollBounds);
-                    boolean isVisible = descriptionView.getLocalVisibleRect(scrollBounds);
-                    if (!isVisible) {
-                        descriptionView.setFocusable(true);
-                        descriptionView.setFocusableInTouchMode(true);
-                        descriptionView.requestFocus();
-                    }
-                });
+        if (descriptionView == null || descriptionView.getText().isEmpty()) {
+            return;
         }
+        descriptionView.post(() -> {
+            if (!descriptionView.getLocalVisibleRect(new Rect())) {
+                descriptionView.setFocusable(true);
+                descriptionView.setFocusableInTouchMode(true);
+                descriptionView.requestFocus();
+            }
+        });
     }
 
     void headerVerticalScrolling(ScrollView headerScrollView, long duration,

@@ -26,7 +26,10 @@ public class ChargingProtectionController extends BasePreferenceController
     };
     public ChargingProtectionController(Context context, String key) { super(context, key); }
     @Override public int getAvailabilityStatus() {
+        // A stale overlay alone cannot enable a missing or unvalidated backend.
         return mContext.getResources().getBoolean(R.bool.config_show_charging_protection)
+                && SystemProperties.getBoolean("sys.charging_control.available", false)
+                && "running".equals(SystemProperties.get("init.svc.charging_control"))
                 && mContext.getSystemService(UserManager.class).isAdminUser()
                 ? AVAILABLE : UNSUPPORTED_ON_DEVICE;
     }
@@ -81,7 +84,9 @@ public class ChargingProtectionController extends BasePreferenceController
         mPreference.setSummary(message);
     }
     @Override public void onStart(LifecycleOwner owner) {
-        mHandler.removeCallbacks(mRefresh); mHandler.post(mRefresh);
+        if (!isAvailable()) return;
+        mHandler.removeCallbacks(mRefresh);
+        mHandler.post(mRefresh);
     }
     @Override public void onStop(LifecycleOwner owner) { mHandler.removeCallbacksAndMessages(null); }
 }

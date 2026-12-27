@@ -21,7 +21,6 @@ import android.content.Intent
 import android.os.UserManager
 import android.telephony.SubscriptionInfo
 import android.telephony.SubscriptionManager
-import android.telephony.TelephonyManager
 import android.telephony.euicc.EuiccManager
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -134,8 +133,9 @@ fun phoneNumber(subInfo: SubscriptionInfo): State<String?> {
 @Composable
 private fun AddSim() {
     val context = LocalContext.current
+    val euiccRepository = remember(context) { EuiccRepository(context) }
     val isShow by
-        remember { EuiccRepository(context).showEuiccSettingsFlow() }
+        remember(euiccRepository) { euiccRepository.showEuiccSettingsFlow() }
             .collectAsStateWithLifecycle(initialValue = false)
     val isSatelliteSessionStarted by
         remember { SatelliteRepository(context).getIsSessionStartedFlow() }
@@ -150,8 +150,7 @@ private fun AddSim() {
                         if (isSatelliteSessionStarted) {
                             startSatelliteWarningDialogFlow(context)
                         } else {
-                            // {{ NEW DSDS CHECK START }}
-                            if (isMultiSimCapableAndInSingleSimMode(context)) {
+                            if (euiccRepository.shouldEnableDsdsForProvisioning()) {
                                 Log.d("AddSim", "Device is multi-SIM capable but in SSSS; "
                                         + "send Multisim request to enable DSDS first")
                                 TelephonyUtils.connectExtTelephonyService(context)
@@ -160,38 +159,12 @@ private fun AddSim() {
                             } else {
                                 startAddSimFlow(context)
                             }
-                            // {{ NEW DSDS CHECK END }}
                         }
                     }
                 },
             restrictions = Restrictions(keys = listOf(UserManager.DISALLOW_CONFIG_MOBILE_NETWORKS)),
         )
     }
-}
-
-private fun getActiveModemCount(context: Context): Int {
-    val telephonyManager = context.getSystemService(TelephonyManager::class.java)
-    return telephonyManager?.activeModemCount ?: 0
-}
-
-private fun isMultiSimEnabled(context: Context): Boolean {
-    return getActiveModemCount(context) > 1
-}
-
-private fun isMultiSimSupported(context: Context): Boolean {
-    val telephonyManager = context.getSystemService(TelephonyManager::class.java)
-    return telephonyManager?.isMultiSimSupported == TelephonyManager.MULTISIM_ALLOWED
-}
-
-private fun isMultiSimCapableAndInSingleSimMode(context: Context): Boolean {
-    // Hardware supports DSDS
-    if (!isMultiSimSupported(context)) return false
-
-    // Currently single-SIM mode (multi-SIM not enabled)
-    if (isMultiSimEnabled(context)) return false
-
-    // Return true when device is Multi-SIM capable and device is in Single SIM mode currently.
-    return true
 }
 
 fun startAddSimFlow(context: Context) = context.startActivity(getAddSimIntent())

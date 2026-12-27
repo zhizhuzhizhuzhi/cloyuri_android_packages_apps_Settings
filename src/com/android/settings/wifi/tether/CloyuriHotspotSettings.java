@@ -2,7 +2,6 @@
 package com.android.settings.wifi.tether;
 
 import android.app.settings.SettingsEnums;
-import android.net.InetAddresses;
 import android.net.IpPrefix;
 import android.net.LinkAddress;
 import android.net.wifi.ScanResult;
@@ -23,7 +22,6 @@ import com.android.settings.SettingsPreferenceFragment;
 
 import java.net.Inet4Address;
 import java.net.InetAddress;
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -66,8 +64,8 @@ public final class CloyuriHotspotSettings extends SettingsPreferenceFragment {
         PreferenceScreen screen = getPreferenceScreen();
         screen.removeAll();
         SoftApConfiguration cfg = wifi.getSoftApConfiguration();
-        addText("cloyuri_hotspot_address", R.string.cloyuri_hotspot_address, true);
-        addText("cloyuri_hotspot_dns", R.string.cloyuri_hotspot_dns, false);
+        addGateway("cloyuri_hotspot_address", R.string.cloyuri_hotspot_address);
+        screen.addPreference(new HotspotDnsPreference(requireContext()));
         addCountry();
         Map<String,String> bands = new LinkedHashMap<>();
         int[] masks = {SoftApConfiguration.BAND_2GHZ, SoftApConfiguration.BAND_5GHZ,
@@ -191,7 +189,7 @@ public final class CloyuriHotspotSettings extends SettingsPreferenceFragment {
         list.setOnPreferenceChangeListener((p,v) -> update.test((String)v));
         getPreferenceScreen().addPreference(list);
     }
-    private void addText(String key, int title, boolean gateway) {
+    private void addGateway(String key, int title) {
         EditTextPreference p = new EditTextPreference(requireContext());
         p.setKey(key); p.setPersistent(false); p.setTitle(title);
         String saved = Settings.Global.getString(getContentResolver(), key);
@@ -201,7 +199,7 @@ public final class CloyuriHotspotSettings extends SettingsPreferenceFragment {
             String raw = input.toString().trim();
             try {
                 String value = raw;
-                if (!raw.isEmpty() && gateway) {
+                if (!raw.isEmpty()) {
                     LinkAddress addr = new LinkAddress(raw);
                     IpPrefix prefix = new IpPrefix(addr.getAddress(), addr.getPrefixLength());
                     InetAddress ip = addr.getAddress();
@@ -217,15 +215,6 @@ public final class CloyuriHotspotSettings extends SettingsPreferenceFragment {
                         byte[] bytes = ip.getAddress(); bytes[3] |= 1;
                         value = InetAddress.getByAddress(bytes).getHostAddress() + "/" + addr.getPrefixLength();
                     }
-                } else if (!raw.isEmpty()) {
-                    ArrayList<String> dns = new ArrayList<>();
-                    for (String word : raw.split("[,\\s]+")) {
-                        InetAddress server = InetAddresses.parseNumericAddress(word);
-                        if (!(server instanceof Inet4Address) || server.isAnyLocalAddress()
-                                || server.isMulticastAddress() || server.isLoopbackAddress()) return error();
-                        dns.add(server.getHostAddress());
-                    }
-                    value = String.join(",", dns);
                 }
                 if (!Settings.Global.putString(getContentResolver(), key, value)) return error();
                 p.setText(value);

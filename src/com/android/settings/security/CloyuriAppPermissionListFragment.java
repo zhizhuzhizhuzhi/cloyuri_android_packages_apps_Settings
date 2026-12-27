@@ -5,7 +5,6 @@ import android.app.settings.SettingsEnums;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
-import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -19,7 +18,6 @@ import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -30,6 +28,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.android.settings.R;
 import com.android.settings.core.InstrumentedFragment;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputEditText;
 
@@ -58,6 +57,8 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
     private String mQuery = "";
     private int mFilter = R.id.sec_chip_all;
     private boolean mLoaded;
+    private boolean mApplying;
+    private int mGeneration;
 
     private final List<AppRow> mAllRows = new ArrayList<>();
     private final List<AppRow> mFilteredRows = new ArrayList<>();
@@ -68,17 +69,13 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
         final String packageName;
         final String label;
         final String labelLower;
-        final Drawable icon;
-        final boolean isSystem;
         boolean denied;
 
-        AppRow(ApplicationInfo ai, String label, Drawable icon, boolean isSystem, boolean denied) {
+        AppRow(ApplicationInfo ai, String label, boolean denied) {
             this.appInfo = ai;
             this.packageName = ai.packageName;
             this.label = label;
             this.labelLower = label.toLowerCase(Locale.ROOT);
-            this.icon = icon;
-            this.isSystem = isSystem;
             this.denied = denied;
         }
     }
@@ -114,6 +111,9 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
         final View root = inflater.cloneInContext(themed)
                 .inflate(R.layout.cloyuri_sec_permission_list, container, false);
 
+        if (CloyuriSecurityStore.MODE_AUTOSTART.equals(mMode)) {
+            root.findViewById(R.id.pc_autostart_explanation).setVisibility(View.VISIBLE);
+        }
         final TextInputEditText searchInput = root.findViewById(R.id.sec_search_input);
         final ChipGroup filters = root.findViewById(R.id.sec_filter_chips);
         mLoaded = false;
@@ -148,6 +148,20 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
     }
 
     @Override
+    public void onPause() {
+        ++mGeneration;
+        super.onPause();
+    }
+
+    @Override
+    public void onDestroyView() {
+        mAllRows.clear();
+        mFilteredRows.clear();
+        mAdapter = null;
+        super.onDestroyView();
+    }
+
+    @Override
     public void onCreateOptionsMenu(@NonNull Menu menu, @NonNull MenuInflater inflater) {
         super.onCreateOptionsMenu(menu, inflater);
         menu.add(0, MENU_ALLOW_ALL, 0, R.string.cloyuri_sec_allow_all);
@@ -161,32 +175,77 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
             final List<ApplicationInfo> targets = new ArrayList<>();
             for (AppRow row : mFilteredRows) {
                 targets.add(row.appInfo);
-
             }
-            CloyuriSecurityStore.setAllAllowed(requireContext(), mMode, targets, allow);
-            loadApps();
+            if (targets.isEmpty() || mApplying) return true;
+            final int action = allow ? R.string.cloyuri_sec_allow_all
+                    : R.string.cloyuri_sec_deny_all;
+            new MaterialAlertDialogBuilder(CloyuriAppOpControls.dialogContext(requireContext()))
+                    .setTitle(action)
+                    .setMessage(getString(R.string.pc_batch_filter, targets.size()))
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setPositiveButton(action, (d, which) -> applyBatch(targets, allow))
+                    .show();
             return true;
         }
         return super.onOptionsItemSelected(item);
     }
 
+    private void applyBatch(List<ApplicationInfo> targets, boolean allow) {
+        if (!isResumed() || mApplying) return;
+        final Context app = requireContext().getApplicationContext();
+        final String mode = mMode;
+        ++mGeneration;
+        mApplying = true;
+        applyFilter();
+        sExecutor.execute(() -> {
+            boolean failed = false;
+            try {
+                // Only apply to the installations shown when the dialog opened.
+                final java.util.Map<String, Integer> seen = new java.util.HashMap<>();
+                for (ApplicationInfo ai : app.getPackageManager().getInstalledApplications(0)) {
+                    if (!CloyuriSecurityStore.isAlwaysAllowed(ai)) seen.put(ai.packageName, ai.uid);
+                }
+                targets.removeIf(ai -> seen.getOrDefault(ai.packageName, -1) != ai.uid);
+                CloyuriSecurityStore.setAllAllowed(app, mode, targets, allow);
+                Set<String> denied = CloyuriSecurityStore.readDeniedPackages(app, mode);
+                failed = targets.stream().anyMatch(ai -> denied.contains(ai.packageName) == allow);
+            } catch (RuntimeException e) {
+                failed = true;
+            }
+            final boolean error = failed;
+            mMainHandler.post(() -> {
+                mApplying = false;
+                if (!isResumed()) return;
+                if (error) {
+                    android.widget.Toast.makeText(app, R.string.pc_overridden,
+                            android.widget.Toast.LENGTH_LONG).show();
+                }
+                loadApps();
+            });
+        });
+    }
+
     private void loadApps() {
         final Context ctx = getContext();
-        if (ctx == null) return;
+        if (ctx == null || mApplying) return;
+        final int generation = ++mGeneration;
         final Context appCtx = ctx.getApplicationContext();
         final String mode = mMode;
         sExecutor.execute(() -> {
             final PackageManager pm = appCtx.getPackageManager();
             final Set<String> denied = CloyuriSecurityStore.readDeniedPackages(appCtx, mode);
+            final Set<String> candidates = CloyuriSecurityStore.MODE_AUTOSTART.equals(mode)
+                    ? AutostartStore.candidates(pm) : null;
             final List<ApplicationInfo> installed = pm.getInstalledApplications(0);
             final List<AppRow> rows = new ArrayList<>();
             for (ApplicationInfo ai : installed) {
                 if (ai == null || TextUtils.isEmpty(ai.packageName)) continue;
                 if (CloyuriSecurityStore.isAlwaysAllowed(ai)) continue;
-                final boolean isSystem = (ai.flags & ApplicationInfo.FLAG_SYSTEM) != 0;
+                if (candidates != null && !candidates.contains(ai.packageName)
+                        && !denied.contains(ai.packageName)) continue;
                 final CharSequence cs = ai.loadLabel(pm);
                 final String label = TextUtils.isEmpty(cs) ? ai.packageName : cs.toString();
-                rows.add(new AppRow(ai, label, ai.loadIcon(pm), isSystem, denied.contains(ai.packageName)));
+                rows.add(new AppRow(ai, label, denied.contains(ai.packageName)));
             }
             final Collator collator = Collator.getInstance();
             rows.sort((a, b) -> {
@@ -194,7 +253,7 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
                 return collator.compare(a.label, b.label);
             });
             mMainHandler.post(() -> {
-                if (!isAdded()) return;
+                if (mGeneration != generation || !isResumed() || getView() == null) return;
                 mLoaded = true;
                 mAllRows.clear();
                 mAllRows.addAll(rows);
@@ -206,7 +265,6 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
     private void applyFilter() {
         mFilteredRows.clear();
         for (AppRow r : mAllRows) {
-            if (r.isSystem && !r.denied) continue;
             if (mFilter == R.id.sec_chip_denied && !r.denied) continue;
             if (mFilter == R.id.sec_chip_allowed && r.denied) continue;
             if (!mQuery.isEmpty()
@@ -236,24 +294,38 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
         @Override
         public void onBindViewHolder(@NonNull AppHolder h, int pos) {
             final AppRow row = mFilteredRows.get(pos);
-            h.icon.setImageDrawable(row.icon);
+            h.icon.bind(row.appInfo);
             h.title.setText(row.label);
             h.badge.setVisibility(View.VISIBLE);
             h.badge.setText(row.denied ? R.string.cloyuri_sec_filter_denied
                     : R.string.cloyuri_sec_filter_allowed);
             h.sw.setOnCheckedChangeListener(null);
             h.sw.setChecked(!row.denied);
+            h.sw.setEnabled(!mApplying);
+            h.itemView.setEnabled(!mApplying);
             h.sw.setOnCheckedChangeListener((btn, checked) -> {
-
+                if (mApplying) return;
                 CloyuriSecurityStore.setAllowed(
                         requireContext(), mMode, row.packageName, row.appInfo.uid, checked);
                 row.denied = CloyuriSecurityStore.isDenied(
                         requireContext(), mMode, row.packageName, row.appInfo.uid);
+                if (row.denied == checked) {
+                    android.widget.Toast.makeText(requireContext(), R.string.pc_overridden,
+                            android.widget.Toast.LENGTH_SHORT).show();
+                }
                 h.itemView.post(() -> {
                     if (getView() != null) applyFilter();
                 });
             });
-            h.itemView.setOnClickListener(v -> h.sw.toggle());
+            h.itemView.setOnClickListener(v -> {
+                if (!mApplying) h.sw.toggle();
+            });
+        }
+
+        @Override
+        public void onViewRecycled(@NonNull AppHolder holder) {
+            holder.icon.clear();
+            super.onViewRecycled(holder);
         }
 
         @Override
@@ -263,14 +335,14 @@ public final class CloyuriAppPermissionListFragment extends InstrumentedFragment
     }
 
     private static final class AppHolder extends RecyclerView.ViewHolder {
-        final ImageView icon;
+        final PermissionAppIcon icon;
         final TextView title;
         final TextView badge;
         final MaterialSwitch sw;
 
         AppHolder(@NonNull View itemView) {
             super(itemView);
-            icon = itemView.findViewById(R.id.sec_row_icon);
+            icon = new PermissionAppIcon(itemView.findViewById(R.id.sec_row_icon));
             title = itemView.findViewById(R.id.sec_row_title);
             badge = itemView.findViewById(R.id.sec_row_badge);
             sw = itemView.findViewById(R.id.sec_row_switch);

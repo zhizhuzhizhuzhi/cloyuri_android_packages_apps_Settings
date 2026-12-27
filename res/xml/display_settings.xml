@@ -206,18 +206,18 @@
             settings:controller="com.android.settings.display.TouchSamplingRateController"/>
 
         <ListPreference
-            android:key="honor_fan_mode"
+            android:key="cooling_fan_mode"
             android:title="@string/cloyuri_fan_mode"
             android:entries="@array/cloyuri_fan_mode_entries"
             android:entryValues="@array/cloyuri_fan_mode_values"
             android:persistent="false"
-            settings:controller="com.android.settings.display.HonorFanController"/>
+            settings:controller="com.android.settings.display.CoolingFanController"/>
 
         <com.android.settings.widget.SeekBarPreference
-            android:key="honor_fan_manual_speed"
+            android:key="cooling_fan_manual_speed"
             android:title="@string/cloyuri_fan_speed"
             android:persistent="false"
-            settings:controller="com.android.settings.display.HonorFanController$SpeedController"/>
+            settings:controller="com.android.settings.display.CoolingFanController$SpeedController"/>
 
         <SwitchPreferenceCompat
             android:key="cloyuri_status_bar_double_tap_sleep"

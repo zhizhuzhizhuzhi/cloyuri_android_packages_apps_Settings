@@ -15,10 +15,23 @@
     <string name="cloyuri_hotspot_vpn">热点共享 VPN</string>
     <string name="cloyuri_hotspot_vpn_summary">通过当前连接的 VPN 转发热点共享流量</string>
     <string name="cloyuri_hotspot_radio">热点频段与信道</string>
-    <string name="cloyuri_hotspot_frequency">中心频率（MHz）</string>
-    <string name="cloyuri_hotspot_frequency_summary">输入所选频段内允许的频率，留空则自动选择信道</string>
+    <string name="cloyuri_hotspot_frequency">中心频率</string>
     <string name="cloyuri_hotspot_radio_restart">重启热点以应用无线设置</string>
     <string name="cloyuri_hotspot_dns_help">为已连接设备指定 IPv4 DNS 服务器，留空则使用默认设置</string>
     <string name="cloyuri_hotspot_country_help">同时适用于 Wi-Fi 和个人热点，留空则自动选择</string>
     <string name="cloyuri_hotspot_network_cat">网络</string>
+    <string name="cloyuri_hotspot_channel_label">%1$d MHz · 信道 %2$d</string>
+    <string name="cloyuri_hotspot_no_channel">当前地区没有此频段可用的信道</string>
+    <string name="cloyuri_hotspot_select_band">选择单个频段后可指定频率</string>
+    <string name="cloyuri_hotspot_stale_channel">原信道不可用，请重新选择频率</string>
+    <string name="cloyuri_hotspot_security_needed">使用 6 GHz 前，请先选择 WPA3 个人版并设置密码</string>
+    <string name="cloyuri_hotspot_enable_6ghz">使用 6 GHz 热点？</string>
+    <string name="cloyuri_hotspot_enable_owe">将切换为增强型开放网络，部分旧设备可能无法连接。</string>
+    <string name="cloyuri_hotspot_enable_sae">将切换为 WPA3 个人版，密码保持不变。部分旧设备可能无法连接。</string>
+    <string name="cloyuri_hotspot_reset_standard">Wi-Fi 标准会恢复为自动，以支持此频段。</string>
+    <string name="cloyuri_hotspot_dns_primary">首选 DNS</string>
+    <string name="cloyuri_hotspot_dns_secondary">备用 DNS（选填）</string>
+    <string name="cloyuri_hotspot_dns_extra">DNS 服务器 %1$d</string>
+    <string name="cloyuri_hotspot_dns_duplicate">该 DNS 服务器已添加</string>
+    <string name="cloyuri_hotspot_dns_invalid">请输入有效的 IPv4 DNS 服务器地址</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_qs_layout">Quick Settings layout</string>
+    <string name="cloyuri_qs_standard">System default</string>
+    <string name="cloyuri_qs_continuous">Vertical scrolling</string>
+</resources>

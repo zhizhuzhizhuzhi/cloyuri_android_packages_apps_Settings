@@ -104,7 +104,8 @@ public class PickupGesturePreferenceController extends GesturePreferenceControll
     }
 
     static boolean usesTiltSensor(Context context) {
-        if (!android.os.SystemProperties.getBoolean("ro.cloyuri.compat.tilt_pickup", false)) return false;
+        if (!context.getResources().getBoolean(
+                com.android.internal.R.bool.config_cloyuriTiltPickup)) return false;
         android.hardware.SensorManager sensors =
                 context.getSystemService(android.hardware.SensorManager.class);
         return sensors != null && sensors.getDefaultSensor(

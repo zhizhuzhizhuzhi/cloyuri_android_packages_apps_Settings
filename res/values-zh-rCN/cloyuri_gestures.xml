@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cloyuri_power_torch_title">长按电源键开关手电筒</string>
+    <string name="cloyuri_power_torch_summary">熄屏或锁屏时，长按电源键打开或关闭手电筒。</string>
+    <string name="cloyuri_hide_hint_title">隐藏手势条</string>
+    <string name="cloyuri_hide_hint_summary">隐藏底部手势条，保留滑动手势。</string>
+</resources>

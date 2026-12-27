@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-FileCopyrightText: 2024 Paranoid Android
+     SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="cloyuri_pocket_title">Pocket mode</string>
+    <string name="cloyuri_pocket_summary">Prevent accidental touches on the lock screen while your phone is in a pocket</string>
+</resources>

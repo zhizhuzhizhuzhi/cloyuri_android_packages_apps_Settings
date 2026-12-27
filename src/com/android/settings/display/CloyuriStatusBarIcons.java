@@ -35,6 +35,8 @@ public final class CloyuriStatusBarIcons extends SettingsPreferenceFragment {
     private static final String MODE_ALWAYS = "always";
     private static final String MODE_HIDE_WHEN_IDLE = "hide_when_idle";
 
+    private static final String QS_LAYOUT = "cloyuri_qs_layout";
+    private static final String NOTIFICATION_ICON_STYLE = "cloyuri_notification_icon_style";
     private ListPreference mNetworkSpeedThreshold;
 
     private final ContentObserver mObserver = new ContentObserver(new Handler(Looper.getMainLooper())) {
@@ -47,6 +49,21 @@ public final class CloyuriStatusBarIcons extends SettingsPreferenceFragment {
         super.onCreate(state);
         addPreferencesFromResource(R.xml.cloyuri_status_bar_icons);
         bindGroup(getPreferenceScreen());
+        final ListPreference layout = findPreference(QS_LAYOUT);
+        layout.setEntries(new CharSequence[] {
+                getText(R.string.cloyuri_qs_standard), getText(R.string.cloyuri_qs_continuous)});
+        layout.setEntryValues(new String[] {"0", "1"});
+        layout.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
+        layout.setOnPreferenceChangeListener((p, value) -> Settings.Secure.putInt(
+                getContentResolver(), QS_LAYOUT, "1".equals(value) ? 1 : 0));
+        final ListPreference style = findPreference(NOTIFICATION_ICON_STYLE);
+        style.setEntries(new CharSequence[] {
+                getText(R.string.cloyuri_notification_icon_default),
+                getText(R.string.cloyuri_notification_icon_color)});
+        style.setEntryValues(new String[] {"0", "1"});
+        style.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
+        style.setOnPreferenceChangeListener((p, value) -> Settings.Secure.putInt(
+                getContentResolver(), NOTIFICATION_ICON_STYLE, "1".equals(value) ? 1 : 0));
         mNetworkSpeedThreshold = findPreference(NETWORK_SPEED_THRESHOLD);
         int count = MAX_THRESHOLD_KB_PER_SECOND - MIN_THRESHOLD_KB_PER_SECOND + 1;
         CharSequence[] entries = new CharSequence[count];
@@ -124,6 +141,12 @@ public final class CloyuriStatusBarIcons extends SettingsPreferenceFragment {
 
     private void refresh() {
         if (getPreferenceScreen() == null) return;
+        final ListPreference layout = findPreference(QS_LAYOUT);
+        layout.setValue(Settings.Secure.getInt(getContentResolver(), QS_LAYOUT, 0)
+                == 1 ? "1" : "0");
+        final ListPreference style = findPreference(NOTIFICATION_ICON_STYLE);
+        style.setValue(Settings.Secure.getInt(getContentResolver(), NOTIFICATION_ICON_STYLE, 0)
+                == 1 ? "1" : "0");
         refreshGroup(getPreferenceScreen(), readHiddenSlots());
     }
 
@@ -164,6 +187,10 @@ public final class CloyuriStatusBarIcons extends SettingsPreferenceFragment {
         if (getActivity() != null) {
             getActivity().setTitle(R.string.cloyuri_status_icons);
         }
+        getContentResolver().registerContentObserver(
+                Settings.Secure.getUriFor(NOTIFICATION_ICON_STYLE), false, mObserver);
+        getContentResolver().registerContentObserver(
+                Settings.Secure.getUriFor(QS_LAYOUT), false, mObserver);
         getContentResolver().registerContentObserver(Settings.Secure.getUriFor(HIDE_LIST),
                 false, mObserver);
         getContentResolver().registerContentObserver(Settings.Secure.getUriFor(HIDE_SPEED_WHEN_IDLE),

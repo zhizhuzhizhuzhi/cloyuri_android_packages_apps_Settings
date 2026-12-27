@@ -293,7 +293,11 @@ public class WifiTetherSettings extends RestrictedDashboardFragment
             mTetherReceiverRegistered = true;
             if (CloyuriHotspotRadioPreferences.isAdvancedHotspotEnabled(requireContext()) && mWifiManager != null) {
                 if (mCloyuriHotspotRadio == null) {
-                    mCloyuriHotspotRadio = new CloyuriHotspotRadioPreferences(context, mWifiManager);
+                    mCloyuriHotspotRadio = new CloyuriHotspotRadioPreferences(
+                            context, mWifiManager, () -> {
+                                mWifiTetherViewModel.refresh();
+                                updateDisplayWithNewConfig();
+                            });
                 }
                 mCloyuriHotspotRadio.start(getPreferenceScreen());
             }
@@ -361,6 +365,7 @@ public class WifiTetherSettings extends RestrictedDashboardFragment
         mPasswordPreferenceController.setSecurityType(config.getSecurityType());
 
         mWifiTetherViewModel.setSoftApConfiguration(config);
+        if (mCloyuriHotspotRadio != null) return;
 
 // QTI_BEGIN: 2021-07-13: WLAN: Softap: Add support for OWE Security for Softap Configuration.
         if (mSecurityPreferenceController.isOweDualSapSupported()) {
@@ -438,8 +443,12 @@ public class WifiTetherSettings extends RestrictedDashboardFragment
                         : mSecurityPreferenceController.getSecurityType();
 // QTI_BEGIN: 2022-10-06: WLAN: HotSpot: Use OWE only mode with 6GHz band option
         // For 6GHz use OWE only mode.
-        if ((mApBandPreferenceController.getBandIndex() & SoftApConfiguration.BAND_6GHZ) != 0
-                 && securityType == SoftApConfiguration.SECURITY_TYPE_WPA3_OWE_TRANSITION) {
+        final boolean advanced = CloyuriHotspotRadioPreferences.isAdvancedHotspotEnabled(
+                requireContext());
+        final int activeBand = advanced ? currentConfig.getBand()
+                : mApBandPreferenceController.getBandIndex();
+        if ((activeBand & SoftApConfiguration.BAND_6GHZ) != 0
+                && securityType == SoftApConfiguration.SECURITY_TYPE_WPA3_OWE_TRANSITION) {
             securityType = SoftApConfiguration.SECURITY_TYPE_WPA3_OWE;
         }
 
@@ -461,7 +470,7 @@ public class WifiTetherSettings extends RestrictedDashboardFragment
         }
         // The advanced hotspot controls own the channel map. Do not reset it when
         // changing the hotspot name, password or auto-shutdown preference.
-        if (CloyuriHotspotRadioPreferences.isAdvancedHotspotEnabled(requireContext())) {
+        if (advanced) {
             return configBuilder.build();
         }
 // QTI_BEGIN: 2021-07-13: WLAN: Softap: Add support for Dual Band (2G+5G) configuration from UI

@@ -103,6 +103,7 @@ android_library {
         "FingerprintManagerInteractor",
         "MediaDrmSettingsFlagsLib",
         "Settings-change-ids",
+        "CloyuriTouchPolling",
         "SettingsLib",
         "SettingsLibActivityEmbedding",
         "SettingsLibService",

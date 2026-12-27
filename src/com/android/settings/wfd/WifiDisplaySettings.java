@@ -41,9 +41,6 @@ import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Slog;
 import android.util.TypedValue;
-import android.view.Menu;
-import android.view.MenuInflater;
-import android.view.MenuItem;
 import android.view.View;
 import android.view.View.OnClickListener;
 import android.widget.Button;
@@ -81,7 +78,7 @@ import com.android.settingslib.metadata.preferencesapi.preconditions.Preconditio
  *
  * The wifi display routes are integrated together with other remote display routes
  * from the media router.  It may happen that wifi display isn't actually available
- * on the system.  In that case, the enable option will not be shown but other
+ * on the system. In that case, the switch will be hidden but other
  * remote display routes will continue to be made available.
  */
 // LINT.IfChange
@@ -90,13 +87,12 @@ public final class WifiDisplaySettings extends SettingsPreferenceFragment implem
     private static final String TAG = "WifiDisplaySettings";
     private static final boolean DEBUG = false;
 
-    private static final int MENU_ID_ENABLE_WIFI_DISPLAY = Menu.FIRST;
-
     private static final int CHANGE_SETTINGS = 1 << 0;
     private static final int CHANGE_ROUTES = 1 << 1;
     private static final int CHANGE_WIFI_DISPLAY_STATUS = 1 << 2;
     private static final int CHANGE_ALL = -1;
 
+    private static final int ORDER_WIFI_DISPLAY = 0;
     private static final int ORDER_CERTIFICATION = 1;
     private static final int ORDER_CONNECTED = 2;
     private static final int ORDER_AVAILABLE = 3;
@@ -208,30 +204,40 @@ public final class WifiDisplaySettings extends SettingsPreferenceFragment implem
         unscheduleUpdate();
     }
 
-    @Override
-    public void onCreateOptionsMenu(Menu menu, MenuInflater inflater) {
-        if (getResources().getBoolean(R.bool.config_show_wifi_display_enable_menu)
-                && mWifiDisplayStatus != null && mWifiDisplayStatus.getFeatureState()
-                        != WifiDisplayStatus.FEATURE_STATE_UNAVAILABLE) {
-            MenuItem item = menu.add(Menu.NONE, MENU_ID_ENABLE_WIFI_DISPLAY, 0,
-                    R.string.wifi_display_enable_menu_item);
-            item.setCheckable(true);
-            item.setChecked(mWifiDisplayOnSetting);
+    @VisibleForTesting
+    static void addWifiDisplayControls(@NonNull Context context, @NonNull PreferenceScreen screen,
+            @Nullable WifiDisplayStatus status, boolean enabled) {
+        if (!context.getResources().getBoolean(R.bool.config_show_wifi_display_enable_menu)
+                || status == null
+                || status.getFeatureState() == WifiDisplayStatus.FEATURE_STATE_UNAVAILABLE) {
+            return;
         }
-        super.onCreateOptionsMenu(menu, inflater);
-    }
+        // The MediaRouter scan request alone does not enable Miracast. Keep the switch
+        // in the list even when there are no routes, and honor the existing global setting.
+        SwitchPreferenceCompat toggle = new SwitchPreferenceCompat(context);
+        toggle.setKey(Settings.Global.WIFI_DISPLAY_ON);
+        toggle.setPersistent(false);
+        toggle.setOrder(ORDER_WIFI_DISPLAY);
+        toggle.setTitle(R.string.wifi_display_enable_menu_item);
+        toggle.setChecked(enabled);
+        toggle.setOnPreferenceChangeListener((preference, value) -> Settings.Global.putInt(
+                context.getContentResolver(), Settings.Global.WIFI_DISPLAY_ON,
+                (Boolean) value ? 1 : 0));
+        screen.addPreference(toggle);
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case MENU_ID_ENABLE_WIFI_DISPLAY:
-                mWifiDisplayOnSetting = !item.isChecked();
-                item.setChecked(mWifiDisplayOnSetting);
-                Settings.Global.putInt(getContentResolver(),
-                        Settings.Global.WIFI_DISPLAY_ON, mWifiDisplayOnSetting ? 1 : 0);
-                return true;
+        if (status.getFeatureState() == WifiDisplayStatus.FEATURE_STATE_DISABLED) {
+            toggle.setSummary(R.string.wifi_display_wifi_required);
+            Preference wifi = new Preference(context);
+            wifi.setTitle(R.string.wifi_settings_category);
+            wifi.setIntent(new Intent(Settings.ACTION_WIFI_SETTINGS));
+            wifi.setOrder(ORDER_WIFI_DISPLAY + 1);
+            screen.addPreference(wifi);
+        } else if (!enabled) {
+            toggle.setSummary(R.string.wifi_display_enable_hint);
+        } else if (status.getScanState() == WifiDisplayStatus.SCAN_STATE_SCANNING
+                && status.getDisplays().length == 0) {
+            toggle.setSummary(R.string.wifi_display_searching_hint);
         }
-        return super.onOptionsItemSelected(item);
     }
 
     public static final String AVAILABILITY_DESCRIPTION = "The device must have a display, a wifi P2P service, and must support the wifi direct feature.";
@@ -263,8 +269,6 @@ public final class WifiDisplaySettings extends SettingsPreferenceFragment implem
     }
 
     private void update(int changes) {
-        boolean invalidateOptions = false;
-
         // Update settings.
         if ((changes & CHANGE_SETTINGS) != 0) {
             mWifiDisplayOnSetting = Settings.Global.getInt(getContentResolver(),
@@ -273,22 +277,11 @@ public final class WifiDisplaySettings extends SettingsPreferenceFragment implem
                     Settings.Global.WIFI_DISPLAY_CERTIFICATION_ON, 0) != 0;
             mWpsConfig = Settings.Global.getInt(getContentResolver(),
                     Settings.Global.WIFI_DISPLAY_WPS_CONFIG, WpsInfo.INVALID);
-
-            // The wifi display enabled setting may have changed.
-            invalidateOptions = true;
         }
 
         // Update wifi display state.
         if ((changes & CHANGE_WIFI_DISPLAY_STATUS) != 0) {
             mWifiDisplayStatus = mDisplayManager.getWifiDisplayStatus();
-
-            // The wifi display feature state may have changed.
-            invalidateOptions = true;
-        }
-
-        // Invalidate menu options if needed.
-        if (invalidateOptions) {
-            getActivity().invalidateOptionsMenu();
         }
 
         // Rebuild the routes.
@@ -297,6 +290,8 @@ public final class WifiDisplaySettings extends SettingsPreferenceFragment implem
             return;
         }
         preferenceScreen.removeAll();
+        addWifiDisplayControls(getPrefContext(), preferenceScreen, mWifiDisplayStatus,
+                mWifiDisplayOnSetting);
 
         // Add all known remote display routes.
         final int routeCount = mRouter.getRouteCount();

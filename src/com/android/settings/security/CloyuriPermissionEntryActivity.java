@@ -25,7 +25,6 @@ public final class CloyuriPermissionEntryActivity extends Activity {
                     default -> 0;
                 };
                 if (title != 0) {
-                    CloyuriSecurityStore.restoreSystemApps(this);
                     Bundle args = new Bundle();
                     args.putString(CloyuriAppPermissionListFragment.ARG_MODE, mode);
                     args.putInt(CloyuriAppPermissionListFragment.ARG_TITLE_RES, title);

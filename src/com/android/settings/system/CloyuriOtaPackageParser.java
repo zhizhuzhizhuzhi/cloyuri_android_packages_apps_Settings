@@ -101,6 +101,19 @@ final class CloyuriOtaPackageParser {
         final long payloadSize;
 
         try (ZipFile zf = new ZipFile(zipFile)) {
+            final var entries = zf.entries();
+            final var names = new java.util.HashSet<String>();
+            while (entries.hasMoreElements()) {
+                final ZipEntry entry = entries.nextElement();
+                final String name = entry.getName();
+                if (!names.add(name) || names.size() > 4096) {
+                    throw new IOException("Ambiguous OTA archive");
+                }
+                if ((ENTRY_METADATA.equals(name) || ENTRY_PROPERTIES.equals(name))
+                        && (entry.getSize() < 1 || entry.getSize() > 128 * 1024)) {
+                    throw new IOException("Invalid metadata size");
+                }
+            }
             final ZipEntry payloadEntry = zf.getEntry(ENTRY_PAYLOAD);
             if (payloadEntry == null) {
                 throw new IOException("Missing " + ENTRY_PAYLOAD);
@@ -109,11 +122,12 @@ final class CloyuriOtaPackageParser {
                 throw new IOException(ENTRY_PAYLOAD + " is not STORED (uncompressed)");
             }
             payloadSize = payloadEntry.getSize();
-            if (payloadSize <= 0) {
+            if (payloadSize < 24 || payloadSize > zipFile.length()) {
                 throw new IOException("Invalid " + ENTRY_PAYLOAD + " size: " + payloadSize);
             }
 
             final ZipEntry propEntry = zf.getEntry(ENTRY_PROPERTIES);
+            final Map<String, String> properties = new HashMap<>();
             if (propEntry == null) {
                 throw new IOException("Missing " + ENTRY_PROPERTIES);
             }
@@ -123,12 +137,22 @@ final class CloyuriOtaPackageParser {
                 while ((line = br.readLine()) != null) {
                     final String trimmed = line.trim();
                     if (!trimmed.isEmpty()) {
+                        int eq = trimmed.indexOf('=');
+                        if (eq <= 0 || headers.size() >= 64 || trimmed.length() > 8192
+                                || properties.put(trimmed.substring(0, eq),
+                                        trimmed.substring(eq + 1)) != null) {
+                            throw new IOException("Invalid payload properties");
+                        }
                         headers.add(trimmed);
                     }
                 }
             }
-            if (headers.isEmpty()) {
-                throw new IOException(ENTRY_PROPERTIES + " is empty");
+            if (!Long.toString(payloadSize).equals(properties.get("FILE_SIZE"))
+                    || !"0".equals(properties.getOrDefault("POWERWASH", "0"))
+                    || !properties.containsKey("FILE_HASH")
+                    || !properties.containsKey("METADATA_HASH")
+                    || !properties.containsKey("METADATA_SIZE")) {
+                throw new IOException("Incomplete or inconsistent payload properties");
             }
 
             final ZipEntry metaEntry = zf.getEntry(ENTRY_METADATA);
@@ -139,9 +163,10 @@ final class CloyuriOtaPackageParser {
                     while ((line = br.readLine()) != null) {
                         final int eq = line.indexOf('=');
                         if (eq > 0) {
-                            metadata.put(
-                                    line.substring(0, eq).trim(),
-                                    line.substring(eq + 1).trim());
+                            if (metadata.put(line.substring(0, eq).trim(),
+                                    line.substring(eq + 1).trim()) != null) {
+                                throw new IOException("Duplicate OTA metadata key");
+                            }
                         }
                     }
                 }
@@ -149,6 +174,15 @@ final class CloyuriOtaPackageParser {
         }
 
         final long payloadOffset = findEntryDataOffset(zipFile, ENTRY_PAYLOAD);
+        if (payloadOffset < 0 || payloadOffset > zipFile.length() - payloadSize) {
+            throw new IOException("Invalid payload range");
+        }
+        try (RandomAccessFile in = new RandomAccessFile(zipFile, "r")) {
+            in.seek(payloadOffset);
+            if (in.readInt() != 0x43724155) { // CrAU
+                throw new IOException("Invalid A/B payload header");
+            }
+        }
         return new ParsedPackage(
                 zipFile,
                 payloadOffset,
@@ -250,6 +284,14 @@ final class CloyuriOtaPackageParser {
                     }
                     final int lfhNameLen = getUShortLE(lfh, 26);
                     final int lfhExtraLen = getUShortLE(lfh, 28);
+                    if (lfhNameLen != nameLen || getUShortLE(lfh, 8) != ZipEntry.STORED) {
+                        throw new IOException("Inconsistent payload local header");
+                    }
+                    byte[] localName = new byte[lfhNameLen];
+                    raf.readFully(localName);
+                    if (!java.util.Arrays.equals(nameBytes, localName)) {
+                        throw new IOException("Payload entry names differ");
+                    }
                     return localHeaderOffset + 30L + lfhNameLen + lfhExtraLen;
                 }
             }

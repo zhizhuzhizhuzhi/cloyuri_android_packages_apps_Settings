@@ -21,6 +21,7 @@ import static android.app.admin.UnknownAuthority.UNKNOWN_AUTHORITY;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -123,13 +124,9 @@ public class CombinedBiometricStatusPreferenceControllerTest {
         verify(restrictedPreference).setDisabledByAdmin(eq(admin));
 
         mController.updateStateInternal((RestrictedLockUtils.EnforcedAdmin) null);
-        verify(restrictedPreference)
-                .setDisabledByAdmin(eq((RestrictedLockUtils.EnforcedAdmin) null));
-
-        reset(admin);
-
-        mController.updateStateInternal(null /* enforcedAdmin */);
-        verify(restrictedPreference, never()).setDisabledByAdmin(any());
+        // The legacy overload ignores an absent admin. The new overload clears it.
+        verify(restrictedPreference, never())
+                .setDisabledByAdmin((RestrictedLockUtils.EnforcedAdmin) null);
     }
 
     @Test

@@ -13,7 +13,7 @@ import com.android.settings.R;
 import com.android.settings.SettingsPreferenceFragment;
 import com.android.settingslib.widget.MainSwitchPreference;
 
-/** AOSPA-style DC Dimming detail screen backed by a device-declared system service. */
+/** DC dimming for displays with a registered controller. */
 public final class CloyuriDcDimmingSettings extends SettingsPreferenceFragment
         implements CompoundButton.OnCheckedChangeListener {
     private static final String KEY_MAIN_SWITCH = "cloyuri_dc_dimming_activated";
@@ -80,6 +80,8 @@ public final class CloyuriDcDimmingSettings extends SettingsPreferenceFragment
     @Override
     public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
         if (mUpdating || getContext() == null) return;
-        CloyuriDcDimmingPreferenceController.setEnabled(getContext(), isChecked);
+        if (!CloyuriDcDimmingPreferenceController.setEnabled(getContext(), isChecked)) {
+            refresh();
+        }
     }
 }

@@ -35,6 +35,7 @@ public final class CloyuriSecurityStore {
     public static final String MODE_APP_JUMP = "app_jump";
     public static final String MODE_SENSORS = "sensors";
     public static final String MODE_APP_LIST = "app_list";
+    public static final String MODE_AUTOSTART = "autostart";
     public static final String MODE_CLIPBOARD = "clipboard";
 
     public static final String SETTING_DENY_APP_JUMP = "cloyuri_sec_deny_app_jump";
@@ -256,6 +257,9 @@ public final class CloyuriSecurityStore {
 
     @NonNull
     public static Set<String> readDeniedPackages(@NonNull Context context, @NonNull String mode) {
+        if (MODE_AUTOSTART.equals(mode)) {
+            return AutostartStore.denied(context);
+        }
         if (MODE_CLIPBOARD.equals(mode)) {
             return readClipboardDeniedPackages(context);
         }
@@ -267,12 +271,15 @@ public final class CloyuriSecurityStore {
     public static boolean isDenied(@NonNull Context context, @NonNull String mode,
             @NonNull String packageName, int uid) {
         if (isAlwaysAllowed(context, packageName)) return false;
+        if (MODE_AUTOSTART.equals(mode)) {
+            return AutostartStore.isDenied(context, packageName, uid);
+        }
         if (MODE_CLIPBOARD.equals(mode)) {
             final AppOpsManager aom = context.getSystemService(AppOpsManager.class);
             if (aom == null) return false;
             try {
-                final int m = aom.unsafeCheckOpNoThrow(
-                        AppOpsManager.OPSTR_READ_CLIPBOARD, uid, packageName);
+                final int m = aom.unsafeCheckOpRawNoThrow(
+                        AppOpsManager.OP_READ_CLIPBOARD, uid, packageName);
                 return m == AppOpsManager.MODE_IGNORED || m == AppOpsManager.MODE_ERRORED;
             } catch (Exception e) {
                 return false;
@@ -284,6 +291,15 @@ public final class CloyuriSecurityStore {
     public static void setAllowed(@NonNull Context context, @NonNull String mode,
             @NonNull String packageName, int uid, boolean allow) {
         if (isAlwaysAllowed(context, packageName)) allow = true;
+        if (MODE_AUTOSTART.equals(mode)) {
+            try {
+                ApplicationInfo info = context.getPackageManager().getApplicationInfo(packageName, 0);
+                if (info.uid == uid) AutostartStore.setAllowed(context, List.of(info), allow);
+            } catch (PackageManager.NameNotFoundException ignored) {
+                // Removed while the list was open.
+            }
+            return;
+        }
         if (MODE_CLIPBOARD.equals(mode)) {
             final AppOpsManager aom = context.getSystemService(AppOpsManager.class);
             if (aom == null) return;
@@ -306,6 +322,10 @@ public final class CloyuriSecurityStore {
 
     public static void setAllAllowed(@NonNull Context context, @NonNull String mode,
             @NonNull List<ApplicationInfo> targets, boolean allow) {
+        if (MODE_AUTOSTART.equals(mode)) {
+            AutostartStore.setAllowed(context, targets, allow);
+            return;
+        }
         if (MODE_CLIPBOARD.equals(mode)) {
             final AppOpsManager aom = context.getSystemService(AppOpsManager.class);
             if (aom == null) return;
@@ -400,7 +420,9 @@ public final class CloyuriSecurityStore {
                     new int[]{AppOpsManager.OP_READ_CLIPBOARD});
             if (ops != null) {
                 for (AppOpsManager.PackageOps po : ops) {
-                    if (po == null || TextUtils.isEmpty(po.getPackageName())) continue;
+                    if (po == null || TextUtils.isEmpty(po.getPackageName())
+                            || android.os.UserHandle.getUserId(po.getUid())
+                                    != context.getUserId()) continue;
                     if (isAlwaysAllowed(context, po.getPackageName())) continue;
                     for (AppOpsManager.OpEntry entry : po.getOps()) {
                         if (entry.getOp() == AppOpsManager.OP_READ_CLIPBOARD) {

@@ -142,7 +142,7 @@ public class WifiTetherSettingsTest {
     @Mock
     private WifiTetherAutoOffPreferenceController mWifiTetherAutoOffPreferenceController;
     @Mock
-    private WifiTetherMaximizeCompatibilityPreferenceController mMaxCompatibilityPrefController;
+    private WifiTetherApBandPreferenceController mApBandPreferenceController;
     @Mock
     private Preference mInstantHotspot;
     @Mock
@@ -185,7 +185,10 @@ public class WifiTetherSettingsTest {
         when(mPasswordPreferenceController.getPasswordValidated(anyInt())).thenReturn(PASSWORD);
         mSettings.mWifiTetherAutoOffPreferenceController = mWifiTetherAutoOffPreferenceController;
         when(mWifiTetherAutoOffPreferenceController.isEnabled()).thenReturn(true);
-        mSettings.mMaxCompatibilityPrefController = mMaxCompatibilityPrefController;
+        when(mSettings.getContext()).thenReturn(mContext);
+        ReflectionHelpers.setField(mSettings, "mApBandPreferenceController",
+                mApBandPreferenceController);
+        when(mApBandPreferenceController.getBandIndex()).thenReturn(BAND_2GHZ_5GHZ_6GHZ);
         mSettings.mWifiTetherViewModel = mWifiTetherViewModel;
         when(mSettings.findPreference(KEY_WIFI_HOTSPOT_SECURITY)).thenReturn(mWifiHotspotSecurity);
         when(mSettings.findPreference(KEY_WIFI_HOTSPOT_SPEED)).thenReturn(mWifiHotspotSpeed);
@@ -516,8 +519,6 @@ public class WifiTetherSettingsTest {
                 .build();
         when(mWifiTetherViewModel.getSoftApConfiguration()).thenReturn(currentConfig);
         when(mWifiTetherViewModel.isSpeedFeatureAvailable()).thenReturn(false);
-        doNothing().when(mMaxCompatibilityPrefController)
-                .setupMaximizeCompatibility(any(SoftApConfiguration.Builder.class));
 
         when(mSecurityPreferenceController.getSecurityType()).thenReturn(SECURITY_TYPE_OPEN);
         SoftApConfiguration newConfig = mSettings.buildNewConfig();

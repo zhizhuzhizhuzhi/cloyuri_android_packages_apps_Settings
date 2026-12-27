@@ -2,6 +2,6 @@
 <!-- SPDX-FileCopyrightText: 2024 Paranoid Android
      SPDX-License-Identifier: Apache-2.0 -->
 <resources>
-    <string name="honor_pocket_title">口袋模式</string>
-    <string name="honor_pocket_summary">手机放入口袋时，防止误触锁屏</string>
+    <string name="cloyuri_pocket_title">口袋模式</string>
+    <string name="cloyuri_pocket_summary">手机放入口袋时，防止误触锁屏</string>
 </resources>

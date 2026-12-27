@@ -21,4 +21,8 @@
     <string name="cloyuri_fan_pending">Waiting for fan feedback</string>
     <string name="cloyuri_fan_status">Target: %1$d RPM · Actual: %2$d RPM</string>
     <string name="cloyuri_fan_selected_speed">%1$d RPM</string>
+
+    <string name="config_cloyuri_fan_service" translatable="false"></string>
+    <string name="config_cloyuri_fan_preferences" translatable="false">cooling_fan</string>
+    <string name="config_cloyuri_fan_speed_key" translatable="false">cooling_fan_manual_speed</string>
 </resources>

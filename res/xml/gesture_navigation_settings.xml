@@ -74,5 +74,12 @@
         android:key="gesture_navigation_settings_footer"
         android:title="@string/back_sensitivity_dialog_message"
         settings:searchable="false"/>
+    <SwitchPreferenceCompat
+        android:key="navigation_bar_hint"
+        android:title="@string/cloyuri_hide_hint_title"
+        android:summary="@string/cloyuri_hide_hint_summary"
+        android:persistent="false"
+        settings:controller="com.android.settings.gestures.CloyuriGesturePreferenceController" />
+
 </PreferenceScreen>
 

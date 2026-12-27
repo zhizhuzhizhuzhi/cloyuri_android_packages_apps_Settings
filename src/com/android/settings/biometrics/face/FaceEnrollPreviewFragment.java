@@ -17,7 +17,6 @@
 package com.android.settings.biometrics.face;
 
 import android.app.settings.SettingsEnums;
-import android.content.Context;
 import android.graphics.Matrix;
 import android.graphics.SurfaceTexture;
 import android.hardware.camera2.CameraAccessException;
@@ -60,6 +59,8 @@ public class FaceEnrollPreviewFragment extends InstrumentedPreferenceFragment
     private CameraManager mCameraManager;
     private String mCameraId;
     private CameraDevice mCameraDevice;
+    private int mCameraGeneration;
+    private Surface mPreviewSurface;
     private CaptureRequest.Builder mPreviewRequestBuilder;
     private CameraCaptureSession mCaptureSession;
     private CaptureRequest mPreviewRequest;
@@ -102,6 +103,7 @@ public class FaceEnrollPreviewFragment extends InstrumentedPreferenceFragment
 
         @Override
         public boolean onSurfaceTextureDestroyed(SurfaceTexture surfaceTexture) {
+            closeCamera();
             return true;
         }
 
@@ -111,33 +113,45 @@ public class FaceEnrollPreviewFragment extends InstrumentedPreferenceFragment
         }
     };
 
-    private final CameraDevice.StateCallback mCameraStateCallback =
-            new CameraDevice.StateCallback() {
+    private final class PreviewCallback extends CameraDevice.StateCallback {
+        private final int mGeneration;
+
+        PreviewCallback(int generation) {
+            mGeneration = generation;
+        }
 
         @Override
         public void onOpened(CameraDevice cameraDevice) {
+            // A pause or a destroyed surface can race the asynchronous open.
+            if (mGeneration != mCameraGeneration || !mTextureView.isAvailable()) {
+                cameraDevice.close();
+                return;
+            }
+            SurfaceTexture texture = mTextureView.getSurfaceTexture();
+            if (texture == null) {
+                cameraDevice.close();
+                return;
+            }
             mCameraDevice = cameraDevice;
             try {
-                // Configure the size of default buffer
-                SurfaceTexture texture = mTextureView.getSurfaceTexture();
                 texture.setDefaultBufferSize(mPreviewSize.getWidth(), mPreviewSize.getHeight());
 
                 // This is the output Surface we need to start preview
-                Surface surface = new Surface(texture);
+                mPreviewSurface = new Surface(texture);
 
                 // Set up a CaptureRequest.Builder with the output Surface
                 mPreviewRequestBuilder =
                         mCameraDevice.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW);
-                mPreviewRequestBuilder.addTarget(surface);
+                mPreviewRequestBuilder.addTarget(mPreviewSurface);
 
                 // Create a CameraCaptureSession for camera preview
-                mCameraDevice.createCaptureSession(Arrays.asList(surface),
+                mCameraDevice.createCaptureSession(Arrays.asList(mPreviewSurface),
                     new CameraCaptureSession.StateCallback() {
 
                         @Override
                         public void onConfigured(CameraCaptureSession cameraCaptureSession) {
-                            // The camera is already closed
-                            if (null == mCameraDevice) {
+                            if (mGeneration != mCameraGeneration || mCameraDevice != cameraDevice) {
+                                cameraCaptureSession.close();
                                 return;
                             }
                             // When the session is ready, we start displaying the preview.
@@ -151,33 +165,43 @@ public class FaceEnrollPreviewFragment extends InstrumentedPreferenceFragment
                                 mPreviewRequest = mPreviewRequestBuilder.build();
                                 mCaptureSession.setRepeatingRequest(mPreviewRequest,
                                         null /* listener */, mHandler);
-                            } catch (CameraAccessException e) {
+                            } catch (CameraAccessException | IllegalStateException e) {
                                 Log.e(TAG, "Unable to access camera", e);
+                                closeCamera();
                             }
                         }
 
                         @Override
                         public void onConfigureFailed(CameraCaptureSession cameraCaptureSession) {
+                            cameraCaptureSession.close();
+                            if (mCameraDevice == cameraDevice) closeCamera();
                             Log.e(TAG, "Unable to configure camera");
                         }
                     }, null /* handler */);
-            } catch (CameraAccessException e) {
-                e.printStackTrace();
+            } catch (CameraAccessException | IllegalStateException e) {
+                Log.e(TAG, "Unable to start face preview", e);
+                closeCamera();
             }
         }
 
         @Override
         public void onDisconnected(CameraDevice cameraDevice) {
-            cameraDevice.close();
-            mCameraDevice = null;
+            if (mCameraDevice == cameraDevice) {
+                closeCamera();
+            } else {
+                cameraDevice.close();
+            }
         }
 
         @Override
         public void onError(CameraDevice cameraDevice, int error) {
-            cameraDevice.close();
-            mCameraDevice = null;
+            if (mCameraDevice == cameraDevice) {
+                closeCamera();
+            } else {
+                cameraDevice.close();
+            }
         }
-    };
+    }
 
     @Override
     public int getMetricsCategory() {
@@ -196,27 +220,34 @@ public class FaceEnrollPreviewFragment extends InstrumentedPreferenceFragment
         mAnimationDrawable = new FaceEnrollAnimationDrawable(getContext(), mAnimationListener);
         mCircleView.setImageDrawable(mAnimationDrawable);
 
-        mCameraManager = (CameraManager) getContext().getSystemService(Context.CAMERA_SERVICE);
+        if (getResources().getBoolean(R.bool.config_face_enroll_hal_owns_camera)) {
+            // Keep the enrollment animation and progress callbacks without opening a second
+            // camera session. INVISIBLE preserves the size of the animation's square frame.
+            mTextureView.setVisibility(View.INVISIBLE);
+        } else {
+            mCameraManager = getContext().getSystemService(CameraManager.class);
+        }
     }
 
     @Override
     public void onResume() {
         super.onResume();
+        if (mCameraManager == null) return;
 
         // When the screen is turned off and turned back on, the SurfaceTexture is already
         // available, and "onSurfaceTextureAvailable" will not be called. In that case, we can open
         // a camera and start preview from here (otherwise, we wait until the surface is ready in
         // the SurfaceTextureListener).
+        mTextureView.setSurfaceTextureListener(mSurfaceTextureListener);
         if (mTextureView.isAvailable()) {
             openCamera(mTextureView.getWidth(), mTextureView.getHeight());
-        } else {
-            mTextureView.setSurfaceTextureListener(mSurfaceTextureListener);
         }
     }
 
     @Override
     public void onPause() {
         super.onPause();
+        mTextureView.setSurfaceTextureListener(null);
         closeCamera();
     }
 
@@ -243,6 +274,8 @@ public class FaceEnrollPreviewFragment extends InstrumentedPreferenceFragment
      * Sets up member variables related to camera.
      */
     private void setUpCameraOutputs() {
+        mCameraId = null;
+        mPreviewSize = null;
         try {
             for (String cameraId : mCameraManager.getCameraIdList()) {
                 CameraCharacteristics characteristics =
@@ -253,12 +286,14 @@ public class FaceEnrollPreviewFragment extends InstrumentedPreferenceFragment
                 if (facing == null || facing != CameraCharacteristics.LENS_FACING_FRONT) {
                     continue;
                 }
-                mCameraId = cameraId;
-
                 // Get the stream configurations
                 StreamConfigurationMap map = characteristics.get(
                         CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP);
-                mPreviewSize = chooseOptimalSize(map.getOutputSizes(SurfaceTexture.class));
+                if (map == null) continue;
+                Size[] sizes = map.getOutputSizes(SurfaceTexture.class);
+                if (sizes == null || sizes.length == 0) continue;
+                mCameraId = cameraId;
+                mPreviewSize = chooseOptimalSize(sizes);
                 break;
             }
         } catch (CameraAccessException e) {
@@ -272,11 +307,14 @@ public class FaceEnrollPreviewFragment extends InstrumentedPreferenceFragment
      * @param height The height of the texture view
      */
     private void openCamera(int width, int height) {
+        if (mCameraManager == null) return;
+        closeCamera();
         try {
             setUpCameraOutputs();
-            mCameraManager.openCamera(mCameraId, mCameraStateCallback, mHandler);
+            if (mCameraId == null) return;
+            mCameraManager.openCamera(mCameraId, new PreviewCallback(mCameraGeneration), mHandler);
             configureTransform(width, height);
-        } catch (CameraAccessException e) {
+        } catch (CameraAccessException | SecurityException | IllegalArgumentException e) {
             Log.e(TAG, "Unable to open camera", e);
         }
     }
@@ -304,7 +342,7 @@ public class FaceEnrollPreviewFragment extends InstrumentedPreferenceFragment
      * @param viewHeight The height of `mTextureView`
      */
     private void configureTransform(int viewWidth, int viewHeight) {
-        if (mTextureView == null) {
+        if (mTextureView == null || mPreviewSize == null || viewWidth <= 0 || viewHeight <= 0) {
             return;
         }
 
@@ -333,6 +371,7 @@ public class FaceEnrollPreviewFragment extends InstrumentedPreferenceFragment
     }
 
     private void closeCamera() {
+        mCameraGeneration++;
         if (mCaptureSession != null) {
             mCaptureSession.close();
             mCaptureSession = null;
@@ -341,5 +380,11 @@ public class FaceEnrollPreviewFragment extends InstrumentedPreferenceFragment
             mCameraDevice.close();
             mCameraDevice = null;
         }
+        if (mPreviewSurface != null) {
+            mPreviewSurface.release();
+            mPreviewSurface = null;
+        }
+        mPreviewRequestBuilder = null;
+        mPreviewRequest = null;
     }
 }

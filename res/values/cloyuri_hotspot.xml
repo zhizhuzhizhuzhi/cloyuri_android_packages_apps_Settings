@@ -15,10 +15,23 @@
     <string name="cloyuri_hotspot_vpn">Share VPN over hotspot</string>
     <string name="cloyuri_hotspot_vpn_summary">Route hotspot traffic through the active VPN connection</string>
     <string name="cloyuri_hotspot_radio">Hotspot band and channel</string>
-    <string name="cloyuri_hotspot_frequency">Center frequency (MHz)</string>
-    <string name="cloyuri_hotspot_frequency_summary">Enter an allowed frequency for the selected band, or leave empty for automatic selection</string>
+    <string name="cloyuri_hotspot_frequency">Center frequency</string>
     <string name="cloyuri_hotspot_radio_restart">Restart the hotspot to apply radio changes</string>
     <string name="cloyuri_hotspot_dns_help">Specify IPv4 DNS servers for connected devices, or leave empty to use the default</string>
     <string name="cloyuri_hotspot_country_help">Applies to Wi-Fi and hotspot. Leave empty for automatic selection</string>
     <string name="cloyuri_hotspot_network_cat">Network</string>
+    <string name="cloyuri_hotspot_channel_label">%1$d MHz · Channel %2$d</string>
+    <string name="cloyuri_hotspot_no_channel">No channels available for this band in the current region</string>
+    <string name="cloyuri_hotspot_select_band">Choose a single band to select a frequency</string>
+    <string name="cloyuri_hotspot_stale_channel">Previous channel unavailable. Choose another frequency.</string>
+    <string name="cloyuri_hotspot_security_needed">Choose WPA3 Personal and set a password before using 6 GHz</string>
+    <string name="cloyuri_hotspot_enable_6ghz">Use 6 GHz?</string>
+    <string name="cloyuri_hotspot_enable_owe">Enhanced Open will replace compatibility mode. Older devices may not connect.</string>
+    <string name="cloyuri_hotspot_enable_sae">Switch to WPA3 Personal and keep the current password. Older devices may not connect.</string>
+    <string name="cloyuri_hotspot_reset_standard">Wi-Fi standard will be set to Automatic to support this band.</string>
+    <string name="cloyuri_hotspot_dns_primary">Primary DNS</string>
+    <string name="cloyuri_hotspot_dns_secondary">Secondary DNS (optional)</string>
+    <string name="cloyuri_hotspot_dns_extra">DNS server %1$d</string>
+    <string name="cloyuri_hotspot_dns_duplicate">This DNS server is already listed</string>
+    <string name="cloyuri_hotspot_dns_invalid">Enter a valid IPv4 DNS server address</string>
 </resources>

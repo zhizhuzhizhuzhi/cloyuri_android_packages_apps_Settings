@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="usb_hid_mouse">USB mouse</string>
+    <string name="usb_hid_keyboard">USB keyboard</string>
+    <string name="usb_mass_storage">USB drive</string>
+    <string name="usb_peripheral_title">USB accessories</string>
+    <string name="usb_hid_sub">This computer receives only your taps and gestures here. Leaving this screen or locking the phone ends the connection.</string>
+    <string name="usb_disk_sub">The computer can read and change all files on a separate 256 MiB drive. Files persist between connections. Eject the drive on the computer before leaving this screen, locking, or unplugging.</string>
+    <string name="usb_peripheral_connect">Connect</string>
+    <string name="usb_peripheral_stop">Disconnect</string>
+    <string name="usb_peripheral_ready">Connected</string>
+    <string name="usb_peripheral_wait">Waiting for computer…</string>
+    <string name="usb_peripheral_error">Could not connect. Check your cable and USB settings.</string>
+    <string name="usb_mouse_pad">Slide to move  ·  Tap to click</string>
+    <string name="usb_mouse_left">Left</string>
+    <string name="usb_mouse_right">Right</string>
+    <string name="usb_key_space">Space</string>
+    <string name="usb_key_enter">Enter</string>
+    <string name="usb_key_backspace">Delete</string>
+    <string name="usb_key_shift">Shift</string>
+    <string name="usb_disk_warn">Eject the USB drive on the computer before disconnecting.</string>
+    <string name="usb_kbd_layout">US key positions · The computer determines the input language.</string>
+    <string name="usb_mouse_up">Scroll up</string>
+    <string name="usb_mouse_down">Scroll down</string>
+</resources>

@@ -76,6 +76,13 @@
         settings:searchable="false"
         settings:controller="com.android.settings.gestures.PickupGesturePreferenceController" />
 
+    <SwitchPreferenceCompat
+        android:key="torch_power_button_gesture"
+        android:title="@string/cloyuri_power_torch_title"
+        android:summary="@string/cloyuri_power_torch_summary"
+        android:persistent="false"
+        settings:controller="com.android.settings.gestures.CloyuriGesturePreferenceController" />
+
     <Preference
         android:key="gesture_power_menu_summary"
         android:title="@string/power_menu_setting_name"
@@ -95,8 +102,8 @@
         settings:controller="com.android.settings.gestures.ThreeFingerScreenshotPreferenceController" />
     <SwitchPreferenceCompat
         android:key="pocket_judge"
-        android:title="@string/honor_pocket_title"
-        android:summary="@string/honor_pocket_summary"
+        android:title="@string/cloyuri_pocket_title"
+        android:summary="@string/cloyuri_pocket_summary"
         android:persistent="false"
         settings:controller="com.android.settings.gestures.PocketJudgePreferenceController" />
 </PreferenceScreen>

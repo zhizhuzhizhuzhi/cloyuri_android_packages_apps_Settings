@@ -16,7 +16,10 @@
 
 package com.android.settings.network.telephony.euicc
 
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.os.SystemProperties
 import android.provider.Settings
 import android.telephony.TelephonyManager
@@ -26,10 +29,12 @@ import com.android.settings.Utils
 import com.android.settingslib.development.DevelopmentSettingsEnabler
 import com.android.settingslib.spaprivileged.settingsprovider.settingsGlobalBoolean
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 
 class EuiccRepository
 @JvmOverloads
@@ -48,9 +53,25 @@ constructor(
     private val telephonyManager = context.getSystemService(TelephonyManager::class.java)
 
     fun showEuiccSettingsFlow() =
-        flow { emit(showEuiccSettings()) }
-            .distinctUntilChanged()
+        callbackFlow<Unit> {
+                val receiver =
+                    object : BroadcastReceiver() {
+                        override fun onReceive(context: Context, intent: Intent) {
+                            trySend(Unit)
+                        }
+                    }
+                // Register for this protected system broadcast before reading the initial
+                // state. A removable card can finish identification as the page opens.
+                context.registerReceiver(
+                    receiver,
+                    IntentFilter(TelephonyManager.ACTION_SIM_SLOT_STATUS_CHANGED),
+                )
+                trySend(Unit)
+                awaitClose { context.unregisterReceiver(receiver) }
+            }
             .conflate()
+            .map { showEuiccSettings() }
+            .distinctUntilChanged()
             .flowOn(Dispatchers.Default)
 
     /**
@@ -58,7 +79,8 @@ constructor(
      *
      * We show the entry point on any device which supports eUICC as long as either the eUICC was
      * ever provisioned (that is, at least one profile was ever downloaded onto it), or if the user
-     * has enabled development mode.
+     * has enabled development mode. A confirmed removable eUICC also supports first-time
+     * provisioning over Wi-Fi when no network country is available.
      */
     fun showEuiccSettings(): Boolean {
         if (!Utils.isMobileDataCapable(context) && !Utils.isVoiceCapable(context)) {
@@ -109,8 +131,35 @@ constructor(
                 return true
             }
         }
+        // An empty removable eUICC can be the only card. It cannot supply a network
+        // country until the first profile is installed over Wi-Fi. Keep explicit country
+        // restrictions intact whenever a network country is known.
+        if (visitedCountrySet.isEmpty()) return hasActiveRemovableEuicc()
         Log.i(TAG, "isCurrentCountrySupported: no country is supported")
         return false
+    }
+
+    /**
+     * An eUICC in the active physical tray already has a modem. Provision it directly
+     * instead of switching the device to dual SIM and waiting for a second modem.
+     * Preserve the existing DSDS setup for built-in or inactive targets.
+     */
+    fun shouldEnableDsdsForProvisioning(): Boolean {
+        val tm = telephonyManager ?: return false
+        if (tm.isMultiSimSupported != TelephonyManager.MULTISIM_ALLOWED ||
+            tm.activeModemCount > 1
+        ) {
+            return false
+        }
+        return !hasActiveRemovableEuicc(tm.cardIdForDefaultEuicc)
+    }
+
+    private fun hasActiveRemovableEuicc(targetId: Int? = null): Boolean {
+        val tm = telephonyManager ?: return false
+        return tm.uiccCardsInfo.any { card ->
+            card.isEuicc && card.isRemovable && card.cardId >= 0 &&
+                (targetId == null || targetId == card.cardId) && card.ports.any { it.isActive }
+        }
     }
 
     companion object {

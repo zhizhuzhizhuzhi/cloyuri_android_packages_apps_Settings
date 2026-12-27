@@ -32,4 +32,23 @@
     <string name="cloyuri_ota_device_mismatch">This package is for %1$s and cannot be installed on %2$s.</string>
     <string name="cloyuri_ota_incremental_base_mismatch">Requires build %1$s (current: %2$s).</string>
     <string name="cloyuri_ota_invalid_package">Invalid update package: %1$s</string>
+    <string name="cloyuri_ota_hint">Update server\n%1$s\n\nCheck online or choose a local ZIP package.</string>
+    <string name="cloyuri_ota_owner_only">Only the device owner can update this device.</string>
+    <string name="cloyuri_ota_check">Check for updates</string>
+    <string name="cloyuri_ota_checking">Checking for updates…</string>
+    <string name="cloyuri_ota_available">Update available</string>
+    <string name="cloyuri_ota_no_update">No updates available for this build</string>
+    <string name="cloyuri_ota_check_failed">Could not check for updates. Check the server and your connection.</string>
+    <string name="cloyuri_ota_download">Download</string>
+    <string name="cloyuri_ota_downloading">Downloading update…</string>
+    <string name="cloyuri_ota_download_failed">Download failed or the file did not match the published checksum.</string>
+    <string name="cloyuri_ota_read_failed">Could not read the local update.</string>
+    <string name="cloyuri_ota_verify_failed">The signature, target device or update type does not match.</string>
+    <string name="cloyuri_ota_base_failed">This update requires a different starting build.</string>
+    <string name="cloyuri_ota_no_space">Free up storage before downloading an update.</string>
+    <string name="cloyuri_ota_start_failed">Could not start installation.</string>
+    <string name="cloyuri_ota_source">Update server</string>
+    <string name="cloyuri_ota_source_hint">Enter an HTTPS base URL. Only updates signed with a trusted system key can be installed.</string>
+    <string name="cloyuri_ota_reset">Use default</string>
+    <string name="cloyuri_ota_bad_source">Enter an HTTPS URL without credentials, query or fragment.</string>
 </resources>

@@ -27,7 +27,8 @@ import com.android.settings.core.SubSettingLauncher
 import com.android.settings.development.AdbWirelessDebuggingFragment
 import com.android.settings.development.AdbWirelessDebuggingPreferenceController
 import com.android.settings.development.qstile.AdbWirelessDebuggingDevelopmentTile
-import com.android.settings.network.telephony.satellite.quicksettings.SatelliteLandingPageActivity
+import com.android.settings.display.CoolingFanController
+import com.android.settings.display.CoolingFanTileService
 import com.android.settings.network.telephony.satellite.quicksettings.SatelliteTileService
 import com.android.settings.network.telephony.satellite.quicksettings.SatelliteUtils
 import com.android.settings.overlay.FeatureFactory
@@ -42,15 +43,16 @@ class QSTileLongPressGatewayActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
 
         // Get the component name of the tile that was long-pressed.
-        val tileComponent = intent.getParcelableExtra<ComponentName>(Intent.EXTRA_COMPONENT_NAME)
+        val tileComponent =
+            intent.getParcelableExtra(Intent.EXTRA_COMPONENT_NAME, ComponentName::class.java)
 
         // Add more tiles here to launch specific activities. Otherwise, we will launch the
         // Developer Options page by default for tiles in the same package.
         when (tileComponent?.className) {
-            "com.android.settings.display.CoolingFanTileService" -> {
+            CoolingFanTileService::class.java.name -> {
                 startActivity(Intent(Settings.ACTION_DISPLAY_SETTINGS).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                    putExtra(":settings:fragment_args_key", "honor_fan_mode")
+                    putExtra(":settings:fragment_args_key", CoolingFanController.KEY_MODE)
                 })
                 finish()
                 return

@@ -94,7 +94,7 @@ class AppPermissionSummaryTest {
         assertThat(summary).isEqualTo(
             context.getString(R.string.runtime_permissions_summary_no_permissions_requested)
         )
-        assertThat(enabled).isFalse()
+        assertThat(enabled).isTrue()
     }
 
     @Test
@@ -141,6 +141,7 @@ class AppPermissionSummaryTest {
         const val PERMISSION = "Storage"
         val APP = ApplicationInfo().apply {
             packageName = PACKAGE_NAME
+            uid = android.os.Process.myUid()
         }
     }
 }

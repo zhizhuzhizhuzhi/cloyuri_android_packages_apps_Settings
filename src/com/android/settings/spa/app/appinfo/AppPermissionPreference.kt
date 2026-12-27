@@ -26,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.android.settings.R
+import com.android.settings.security.CloyuriAppOpsFragment
 import com.android.settings.utils.HsuUtils
 import com.android.settingslib.spa.widget.preference.Preference
 import com.android.settingslib.spa.widget.preference.PreferenceModel
@@ -46,7 +47,7 @@ fun AppPermissionPreference(
         initialValue = AppPermissionSummaryState(summary = placeholder(), enabled = false),
     )
     Preference(
-        model = remember {
+        model = remember(context, app, summaryState) {
             object : PreferenceModel {
                 override val title = context.getString(R.string.permissions_label)
                 override val summary = { summaryState.value.summary }
@@ -60,18 +61,20 @@ fun AppPermissionPreference(
 
 /** Starts new activity to manage app permissions */
 private fun startManagePermissionsActivity(context: Context, app: ApplicationInfo) {
+    val isHsu = android.multiuser.Flags.hsuAppManagement() && HsuUtils.isHsuApp(context, app)
+    if (!isHsu && CloyuriAppOpsFragment.openFromAppInfo(context, app)) return
     val intent = Intent(Intent.ACTION_MANAGE_APP_PERMISSIONS).apply {
         putExtra(Intent.EXTRA_PACKAGE_NAME, app.packageName)
         putExtra(EXTRA_HIDE_INFO_BUTTON, true)
 
         // When managing an HSU app's permissions, pass the HSU user handle as EXTRA_USER
         // so the permission controller knows which user's permissions to manage.
-        if (android.multiuser.Flags.hsuAppManagement() && HsuUtils.isHsuApp(context, app)) {
+        if (isHsu) {
             putExtra(Intent.EXTRA_USER, app.userHandle)
         }
     }
     try {
-        if (android.multiuser.Flags.hsuAppManagement() && HsuUtils.isHsuApp(context, app)) {
+        if (isHsu) {
             // Start the activity in the current user's context. Headless System User runs in the
             // background and does not have a UI context to launch activities.
             context.startActivity(intent)

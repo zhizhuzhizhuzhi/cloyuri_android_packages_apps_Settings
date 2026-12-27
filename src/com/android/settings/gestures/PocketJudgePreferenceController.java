@@ -8,7 +8,9 @@ import com.android.settings.core.TogglePreferenceController;
 public final class PocketJudgePreferenceController extends TogglePreferenceController {
     public PocketJudgePreferenceController(Context context, String key) { super(context, key); }
     @Override public int getAvailabilityStatus() {
-        return android.os.SystemProperties.getBoolean("ro.cloyuri.compat.pocket_mode", false) ? AVAILABLE : UNSUPPORTED_ON_DEVICE;
+        return android.content.ComponentName.unflattenFromString(mContext.getString(
+                com.android.internal.R.string.config_cloyuriPocketMotionService)) != null
+                ? AVAILABLE : UNSUPPORTED_ON_DEVICE;
     }
     @Override public boolean isChecked() {
         return Settings.Secure.getInt(mContext.getContentResolver(), "pocket_judge", 1) != 0;

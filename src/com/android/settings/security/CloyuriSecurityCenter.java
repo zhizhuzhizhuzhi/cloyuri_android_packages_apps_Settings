@@ -20,6 +20,7 @@ import androidx.annotation.Nullable;
 import com.android.settings.R;
 import com.android.settings.core.InstrumentedFragment;
 import com.android.settings.core.SubSettingLauncher;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -60,9 +61,19 @@ public final class CloyuriSecurityCenter extends InstrumentedFragment {
                         .launch());
 
         root.findViewById(R.id.sec_open_by_app).setOnClickListener(v ->
+                openApps(R.string.cloyuri_sec_by_app_title, null));
+        root.findViewById(R.id.pc_open_by_op).setOnClickListener(v -> chooseOperation());
+        root.findViewById(R.id.pc_open_autostart).setOnClickListener(v -> openControl(
+                R.string.pc_autostart_manage, CloyuriSecurityStore.MODE_AUTOSTART));
+        root.findViewById(R.id.pc_open_notifications).setOnClickListener(v ->
+                startActivity(new Intent("android.settings.ALL_APPS_NOTIFICATION_SETTINGS")
+                        .setPackage(requireContext().getPackageName())));
+        root.findViewById(R.id.pc_open_defaults).setOnClickListener(v ->
+                openController(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS));
+        root.findViewById(R.id.pc_open_push).setOnClickListener(v ->
                 new SubSettingLauncher(requireContext())
-                        .setDestination(CloyuriPerAppSecurityFragment.class.getName())
-                        .setTitleRes(R.string.cloyuri_sec_by_app_title)
+                        .setDestination(CloyuriMiPushFragment.class.getName())
+                        .setTitleRes(R.string.pc_push)
                         .setSourceMetricsCategory(getMetricsCategory()).launch());
         root.findViewById(R.id.sec_open_permissions).setOnClickListener(v ->
                 openController(Intent.ACTION_MANAGE_PERMISSIONS));
@@ -78,6 +89,32 @@ public final class CloyuriSecurityCenter extends InstrumentedFragment {
         bindControl(root, R.id.sec_open_clipboard, R.string.cloyuri_sec_clipboard_title,
                 R.drawable.ic_check_list_24dp, CloyuriSecurityStore.MODE_CLIPBOARD);
         return root;
+    }
+
+    private void openApps(int title, @Nullable Bundle arguments) {
+        new SubSettingLauncher(requireContext())
+                .setDestination(CloyuriPerAppSecurityFragment.class.getName())
+                .setArguments(arguments)
+                .setTitleRes(title)
+                .setSourceMetricsCategory(getMetricsCategory()).launch();
+    }
+
+    private void chooseOperation() {
+        int[] codes = CloyuriAppOpControls.EDITABLE.keySet().stream()
+                .mapToInt(Integer::intValue).sorted().toArray();
+        CharSequence[] names = new CharSequence[codes.length];
+        for (int i = 0; i < codes.length; i++) {
+            names[i] = getText(CloyuriAppOpControls.EDITABLE.get(codes[i]));
+        }
+        new MaterialAlertDialogBuilder(CloyuriAppOpControls.dialogContext(requireContext()))
+                .setTitle(R.string.pc_by_operation)
+                .setItems(names, (dialog, index) -> {
+                    Bundle args = new Bundle();
+                    args.putInt(CloyuriPerAppSecurityFragment.ARG_OPERATION, codes[index]);
+                    openApps(CloyuriAppOpControls.EDITABLE.get(codes[index]), args);
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     private void openController(String action) {
@@ -102,15 +139,17 @@ public final class CloyuriSecurityCenter extends InstrumentedFragment {
 
     private void bindControl(View root, int id, int title, int icon, String mode) {
         View row = bindCard(root, id, title, icon);
-        row.setOnClickListener(v -> {
-            Bundle args = new Bundle();
-            args.putString(CloyuriAppPermissionListFragment.ARG_MODE, mode);
-            args.putInt(CloyuriAppPermissionListFragment.ARG_TITLE_RES, title);
-            new SubSettingLauncher(requireContext())
-                    .setDestination(CloyuriAppPermissionListFragment.class.getName())
-                    .setArguments(args).setTitleRes(title)
-                    .setSourceMetricsCategory(getMetricsCategory()).launch();
-        });
+        row.setOnClickListener(v -> openControl(title, mode));
+    }
+
+    private void openControl(int title, String mode) {
+        Bundle args = new Bundle();
+        args.putString(CloyuriAppPermissionListFragment.ARG_MODE, mode);
+        args.putInt(CloyuriAppPermissionListFragment.ARG_TITLE_RES, title);
+        new SubSettingLauncher(requireContext())
+                .setDestination(CloyuriAppPermissionListFragment.class.getName())
+                .setArguments(args).setTitleRes(title)
+                .setSourceMetricsCategory(getMetricsCategory()).launch();
     }
 
     @Override

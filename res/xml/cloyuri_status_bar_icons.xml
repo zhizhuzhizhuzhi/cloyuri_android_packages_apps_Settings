@@ -4,9 +4,20 @@
     xmlns:settings="http://schemas.android.com/apk/res-auto"
     android:title="@string/cloyuri_status_icons">
 
+    <ListPreference
+        android:key="cloyuri_qs_layout"
+        android:persistent="false"
+        android:title="@string/cloyuri_qs_layout"
+        android:dialogTitle="@string/cloyuri_qs_layout" />
+
     <PreferenceCategory
         android:key="cloyuri_status_icons_indicators"
         android:title="@string/cloyuri_status_icons_category_indicators">
+        <ListPreference
+            android:key="cloyuri_notification_icon_style"
+            android:persistent="false"
+            android:title="@string/cloyuri_notification_icon_style"
+            android:dialogTitle="@string/cloyuri_notification_icon_style" />
         <SwitchPreferenceCompat
             android:key="mobile_roaming"
             android:persistent="false"

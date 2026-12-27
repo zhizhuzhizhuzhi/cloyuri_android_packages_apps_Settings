@@ -9,7 +9,7 @@
     <string name="cloyuri_refresh_hz_adaptive">%1$s Hz (Adaptive)</string>
     <string name="cloyuri_refresh_keywords">refresh, rate, smooth, peak, 60hz, 90hz, 120hz, 144hz, 165hz</string>
 
-    <string name="cloyuri_status_icons">Status bar icons</string>
+    <string name="cloyuri_status_icons">Status bar and Quick Settings</string>
     <string name="cloyuri_status_icons_category_indicators">Indicators</string>
     <string name="cloyuri_status_icons_category_icons">System icons</string>
     <string name="cloyuri_slot_wifi">Wi-Fi</string>
@@ -26,7 +26,7 @@
     <string name="cloyuri_slot_rotate">Rotation lock</string>
     <string name="cloyuri_slot_ethernet">Ethernet</string>
     <string name="cloyuri_network_speed">Network speed</string>
-    <string name="cloyuri_security_center">Security center</string>
+    <string name="cloyuri_security_center">Permission Center</string>
     <string name="cloyuri_network_speed_threshold">Hide below</string>
     <string name="cloyuri_network_speed_threshold_value" translatable="false">%1$d KB/s</string>
     <string-array name="cloyuri_network_speed_mode_entries">
@@ -39,4 +39,7 @@
         <item>always</item>
         <item>hide_when_idle</item>
     </string-array>
+    <string name="cloyuri_notification_icon_style">Notification icons</string>
+    <string name="cloyuri_notification_icon_default">Notification style (default)</string>
+    <string name="cloyuri_notification_icon_color">Full-color app icons</string>
 </resources>

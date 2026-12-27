@@ -42,7 +42,6 @@ import androidx.preference.PreferenceViewHolder;
 
 import com.android.settings.flags.Flags;
 import com.android.settingslib.R;
-import com.android.settingslib.wifi.WifiUtils;
 import com.android.wifitrackerlib.HotspotNetworkEntry;
 import com.android.wifitrackerlib.WifiEntry;
 
@@ -73,7 +72,7 @@ public class WifiEntryPreferenceTest {
     @Mock
     private HotspotNetworkEntry mHotspotNetworkEntry;
     @Mock
-    private WifiUtils.InternetIconInjector mMockIconInjector;
+    private WifiEntryPreference.InternetIconInjector mMockIconInjector;
     @Mock
     private UserManager mMockUserManager;
 
@@ -130,21 +129,26 @@ public class WifiEntryPreferenceTest {
         when(mMockWifiEntry.shouldShowXLevelIcon()).thenReturn(false);
         when(mMockWifiEntry.getConnectedState()).thenReturn(WifiEntry.CONNECTED_STATE_DISCONNECTED);
 
-        when(mMockIconInjector.getIcon(false /* showX */, 0)).thenReturn(mMockDrawable0);
-        when(mMockIconInjector.getIcon(false /* showX */, 1)).thenReturn(mMockDrawable1);
-        when(mMockIconInjector.getIcon(false /* showX */, 2)).thenReturn(mMockDrawable2);
-        when(mMockIconInjector.getIcon(false /* showX */, 3)).thenReturn(mMockDrawable3);
-        when(mMockIconInjector.getIcon(false /* showX */, 4)).thenReturn(mMockDrawable4);
+        when(mMockIconInjector.getIcon(false /* showX */, 0, 0 /* standard */))
+                .thenReturn(mMockDrawable0);
+        when(mMockIconInjector.getIcon(false /* showX */, 1, 0 /* standard */))
+                .thenReturn(mMockDrawable1);
+        when(mMockIconInjector.getIcon(false /* showX */, 2, 0 /* standard */))
+                .thenReturn(mMockDrawable2);
+        when(mMockIconInjector.getIcon(false /* showX */, 3, 0 /* standard */))
+                .thenReturn(mMockDrawable3);
+        when(mMockIconInjector.getIcon(false /* showX */, 4, 0 /* standard */))
+                .thenReturn(mMockDrawable4);
 
-        when(mMockIconInjector.getIcon(true /* showX */, 0))
+        when(mMockIconInjector.getIcon(true /* showX */, 0, 0 /* standard */))
                 .thenReturn(mMockShowXDrawable0);
-        when(mMockIconInjector.getIcon(true /* showX */, 1))
+        when(mMockIconInjector.getIcon(true /* showX */, 1, 0 /* standard */))
                 .thenReturn(mMockShowXDrawable1);
-        when(mMockIconInjector.getIcon(true /* showX */, 2))
+        when(mMockIconInjector.getIcon(true /* showX */, 2, 0 /* standard */))
                 .thenReturn(mMockShowXDrawable2);
-        when(mMockIconInjector.getIcon(true /* showX */, 3))
+        when(mMockIconInjector.getIcon(true /* showX */, 3, 0 /* standard */))
                 .thenReturn(mMockShowXDrawable3);
-        when(mMockIconInjector.getIcon(true /* showX */, 4))
+        when(mMockIconInjector.getIcon(true /* showX */, 4, 0 /* standard */))
                 .thenReturn(mMockShowXDrawable4);
 
         mPref = spy(new WifiEntryPreference(mContext, mMockWifiEntry, mMockIconInjector));
@@ -391,7 +395,7 @@ public class WifiEntryPreferenceTest {
     public void updateIcon_shouldSetTintListForDrawable() {
         reset(mMockDrawable4);
 
-        mPref.updateIcon(false /* showX */, 4 /* level */);
+        mPref.updateIcon(false /* showX */, 4 /* level */, 0 /* standard */);
 
         verify(mMockDrawable4).setTintList(any());
     }

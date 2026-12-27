@@ -100,16 +100,27 @@ public class UsbBackend {
     }
 
     public void setDefaultUsbFunctions(long functions) {
+        // A foreground session can briefly overlap the developer defaults page.
+        if (UsbManager.isSessionPeripheral(functions)) return;
         mUsbManager.setScreenUnlockedFunctions(functions);
     }
 
     public boolean areFunctionsSupported(long functions) {
+        if (UsbManager.isSessionPeripheral(functions)) {
+            return supportsSessionPeripherals() && !mFileTransferRestrictedBySystem;
+        }
         if ((!mMidiSupported && (functions & UsbManager.FUNCTION_MIDI) != 0)
                 || (!mTetheringSupported && (functions & UsbManager.FUNCTION_RNDIS) != 0)) {
             return false;
         }
         return !(areFunctionsDisallowedBySystem(functions)
                 || areFunctionsDisallowedByNonAdminUser(functions));
+    }
+
+    boolean supportsSessionPeripherals() {
+        return mIsAdminUser && mContext.getUserId() == android.os.UserHandle.USER_SYSTEM
+                && mContext.getResources().getBoolean(
+                        com.android.internal.R.bool.config_usbSessionPeripherals);
     }
 
     public int getPowerRole() {
@@ -247,7 +258,8 @@ public class UsbBackend {
      */
     @Nullable
     public static String maybeGetUserRestriction(long function) {
-        if ((function & UsbManager.FUNCTION_MTP) != 0
+        if (UsbManager.isSessionPeripheral(function)
+                || (function & UsbManager.FUNCTION_MTP) != 0
                 || (function & UsbManager.FUNCTION_PTP) != 0) {
             return UserManager.DISALLOW_USB_FILE_TRANSFER;
         }

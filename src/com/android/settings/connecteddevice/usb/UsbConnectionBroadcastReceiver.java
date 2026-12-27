@@ -90,6 +90,15 @@ public class UsbConnectionBroadcastReceiver extends BroadcastReceiver implements
             if (intent.getExtras().getBoolean(UsbManager.USB_FUNCTION_UVC)) {
                 functions |= UsbManager.FUNCTION_UVC;
             }
+            if (intent.getBooleanExtra(UsbManager.USB_FUNCTION_HID_MOUSE, false)) {
+                functions |= UsbManager.FUNCTION_HID_MOUSE;
+            }
+            if (intent.getBooleanExtra(UsbManager.USB_FUNCTION_HID_KEYBOARD, false)) {
+                functions |= UsbManager.FUNCTION_HID_KEYBOARD;
+            }
+            if (intent.getBooleanExtra(UsbManager.USB_FUNCTION_MASS_STORAGE, false)) {
+                functions |= UsbManager.FUNCTION_MASS_STORAGE;
+            }
             mFunctions = functions;
             mDataRole = mUsbBackend.getDataRole();
             mPowerRole = mUsbBackend.getPowerRole();
